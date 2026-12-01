@@ -292,5 +292,14 @@
   setTimeout(() => drop(innerWidth / 2, innerHeight * 0.38, 1.2), 500);
 })();
 </script>
+<script>
+// アプリから開いた印(?from=app)を、サイトの中の移動でも引き継ぐ(外部の投げ銭ボタンを出さないため)
+if (new URLSearchParams(location.search).get("from") === "app") {
+  for (const a of document.querySelectorAll("a[href]")) {
+    const href = a.getAttribute("href");
+    if (/^(\.\/|[\w-]+\.html)/.test(href)) a.setAttribute("href", href + (href.includes("?") ? "&" : "?") + "from=app");
+  }
+}
+</script>
 </body>
 </html>

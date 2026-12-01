@@ -40,8 +40,8 @@
       <dd>「履歴」のタブにあります。届いてから12時間で自動で消えます。残したいリンクは保存できます。</dd>
     </div>
     <div>
-      <dt>確認なしで入れる人を外したい</dt>
-      <dd>アプリの「設定」→「確認なしで入れる人」を開き、外したい人の「外す」を押してください。</dd>
+      <dt>パスワード不要で入れる人を外したい</dt>
+      <dd>アプリの「設定」→「パスワード不要で入れる人」を開き、外したい人の「外す」を押してください。</dd>
     </div>
     <div>
       <dt>応援すると何が変わりますか</dt>
@@ -61,5 +61,14 @@
   <nav><a href="./">トップ</a><a href="privacy.html">プライバシーポリシー</a><a href="mailto:support@toasha.me">お問い合わせ</a></nav>
   <span>© 2026 とあしゃ</span>
 </footer>
+<script>
+// アプリから開いた印(?from=app)を、サイトの中の移動でも引き継ぐ(外部の投げ銭ボタンを出さないため)
+if (new URLSearchParams(location.search).get("from") === "app") {
+  for (const a of document.querySelectorAll("a[href]")) {
+    const href = a.getAttribute("href");
+    if (/^(\.\/|[\w-]+\.html)/.test(href)) a.setAttribute("href", href + (href.includes("?") ? "&" : "?") + "from=app");
+  }
+}
+</script>
 </body>
 </html>
