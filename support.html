@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#eef6ff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a1730" media="(prefers-color-scheme: dark)">
+<title>サポート - Hamon</title>
+<meta name="description" content="Hamon の使い方と、よくある質問">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="doc.css">
+</head>
+<body>
+<main>
+  <a class="back" href="./"><img src="icon.png" alt="">Hamon</a>
+  <h1>サポート</h1>
+
+  <h2>使い方</h2>
+  <ol class="card">
+    <li>1人が「部屋を作る」を押すとパスワードが出ます</li>
+    <li>ほかの人は「部屋に入る」でパスワードを入力します</li>
+    <li>誰かが「QRコードを読む」で読むと、部屋にリンクが届きます</li>
+  </ol>
+
+  <h2>よくある質問</h2>
+  <dl>
+    <div>
+      <dt>部屋が見つかりません</dt>
+      <dd>iPhone の「設定」→「Hamon」で、ローカルネットワークがオンになっているか確かめてください。部屋は、近くにいる人どうしでしか見つかりません。同じ Wi-Fi につながっていると見つかりやすくなります。</dd>
+    </div>
+    <div>
+      <dt>QRコードが読めません</dt>
+      <dd>iPhone の「設定」→「Hamon」で、カメラがオンになっているか確かめてください。</dd>
+    </div>
+    <div>
+      <dt>届いたリンクはどこで見られますか</dt>
+      <dd>「履歴」のタブにあります。届いてから12時間で自動で消えます。残したいリンクは保存できます。</dd>
+    </div>
+    <div>
+      <dt>パスワード不要で入れる人を外したい</dt>
+      <dd>アプリの「設定」→「パスワード不要で入れる人」を開き、外したい人の「外す」を押してください。</dd>
+    </div>
+    <div>
+      <dt>応援すると何が変わりますか</dt>
+      <dd>使える機能は変わりません。「サポーターになる」を選んだ人は、部屋で名前が金色になります(設定の「サポーター表示」で消せます)。</dd>
+    </div>
+    <div>
+      <dt>機種変更のあとにサポーターを戻したい</dt>
+      <dd>同じ Apple アカウントで、アプリの「設定」→「開発者を応援する」→「購入を復元」を押してください。</dd>
+    </div>
+  </dl>
+
+  <h2>お問い合わせ</h2>
+  <p>解決しないときや、気づいたことがあるときは、こちらにお送りください。1人で作っているので、返信まで数日かかることがあります。</p>
+  <p><a href="mailto:support@toasha.me?subject=Hamon%20%E3%81%AE%E3%81%8A%E5%95%8F%E3%81%84%E5%90%88%E3%82%8F%E3%81%9B&amp;body=iPhone%20%E3%81%AE%E6%A9%9F%E7%A8%AE%3A%0AiOS%20%E3%81%AE%E3%83%90%E3%83%BC%E3%82%B8%E3%83%A7%E3%83%B3%3A%0AHamon%20%E3%81%AE%E3%83%90%E3%83%BC%E3%82%B8%E3%83%A7%E3%83%B3%3A%0A%0A%E5%86%85%E5%AE%B9%3A%0A">support@toasha.me</a></p>
+</main>
+<footer>
+  <nav><a href="./">トップ</a><a href="privacy.html">プライバシーポリシー</a><a href="mailto:support@toasha.me">お問い合わせ</a></nav>
+  <span>© 2026 とあしゃ</span>
+</footer>
+<script>
+// アプリから開いた印(?from=app)を、サイトの中の移動でも引き継ぐ(外部の投げ銭ボタンを出さないため)
+if (new URLSearchParams(location.search).get("from") === "app") {
+  for (const a of document.querySelectorAll("a[href]")) {
+    const href = a.getAttribute("href");
+    if (/^(\.\/|[\w-]+\.html)/.test(href)) a.setAttribute("href", href + (href.includes("?") ? "&" : "?") + "from=app");
+  }
+}
+</script>
+</body>
+</html>
