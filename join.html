@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#eef6ff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a1730" media="(prefers-color-scheme: dark)">
+<title>部屋に入る - Hamon</title>
+<meta name="description" content="Hamon の部屋に入るためのパスワード">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="doc.css">
+</head>
+<body>
+<main>
+  <a class="back" href="./"><img src="icon.png" alt="">Hamon</a>
+  <h1>部屋に入る</h1>
+  <p>Hamon の部屋に誘われました。Hamon を開いて「部屋に入る」で、このパスワードを入力してください。</p>
+  <p class="card" style="text-align:center;font-size:2rem;font-weight:700;letter-spacing:.12em" id="code" aria-label="パスワード">--------</p>
+  <p><button type="button" id="copy">パスワードをコピー</button> <span id="copied" hidden>コピーしました</span></p>
+  <h2>Hamon を持っていない時</h2>
+  <p>Hamon は iPhone のアプリです。App Store で近日公開します。</p>
+  <p>部屋は、近くにいる人どうしでしかつながりません。</p>
+</main>
+<footer>
+  <nav><a href="./">トップ</a><a href="support.html">サポート</a><a href="privacy.html">プライバシーポリシー</a></nav>
+  <span>© 2026 とあしゃ</span>
+</footer>
+<script>
+// リンクの ?code= のパスワードを出す(8文字、パスワードに使う字だけ。合わなければ出さない)
+const code = (new URLSearchParams(location.search).get("code") || "").toUpperCase();
+const valid = /^[A-HJ-KM-NP-Z2-9]{8}$/.test(code);
+document.getElementById("code").textContent = valid ? code : "--------";
+document.getElementById("copy").hidden = !valid;
+document.getElementById("copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(code); document.getElementById("copied").hidden = false; } catch {}
+});
+</script>
+</body>
+</html>
