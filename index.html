@@ -118,9 +118,13 @@
   .easier { width: min(680px, 100%); display: grid; gap: 24px; }
   .easier ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
   .easier li { display: grid; gap: 4px; justify-items: center; align-content: start; }
-  .easier img { width: min(220px, 100%); height: auto; display: block; filter: drop-shadow(0 12px 24px rgba(10, 58, 148, 0.14)); }
+  /* スマホの上半分だけを見せる(名簿とウィジェットを大きく)。切れ目は地の色に溶かす */
+  .easier img {
+    width: min(260px, 100%); height: auto; aspect-ratio: 602 / 660; object-fit: cover; object-position: top; display: block;
+    -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent);
+    mask-image: linear-gradient(to bottom, #000 72%, transparent);
+  }
   .easier b { font-size: 16px; font-weight: 700; line-height: 1.6; letter-spacing: var(--track); }
-  .easier small { display: block; color: var(--mist); font-size: 13px; font-weight: 400; margin-top: 4px; }
   @media (max-width: 600px) { .easier ul { grid-template-columns: 1fr; gap: 40px; } }
   /* 画面:4枚を1列に。狭い画面では横にすべらせて見る
      横にすべらせる入れ物は影を切り取るので、画面の端まで広げ、影が収まる余白をとる(切れ目が枠に見えないように) */
@@ -187,20 +191,20 @@
     <section class="easier">
       <h2>使うほど楽になる</h2>
       <ul>
-        <li><img src="shots/auto-join.png" alt="友達の部屋に自動で入った画面" width="602" height="1139" loading="lazy"><b>友達の部屋には<br>2回目から自動で入れる<small>アプリを開いておくだけ</small></b></li>
+        <li><img src="shots/auto-join.png" alt="友達の部屋に自動で入った画面" width="602" height="1139" loading="lazy"><b>友達の部屋には<br>2回目から自動で入れる</b></li>
         <li><img src="shots/widget.png" alt="ホーム画面の届いたリンクのウィジェット" width="602" height="1139" loading="lazy"><b>ウィジェットを押すだけで<br>リンク先が開く</b></li>
       </ul>
     </section>
-    <dl>
-      <div><dt>となり同士で直接</dt><dd>サーバーを通さず、近くのスマホ同士でやりとりします。</dd></div>
-      <div><dt>12時間で消える</dt><dd>届いたリンクは12時間で自動で消えます。</dd></div>
-    </dl>
     <div class="screens" role="list">
       <figure role="listitem"><img src="shots/home.jpg" alt="ホーム画面。部屋を作る、部屋に入るの2つのボタン" width="552" height="1200" loading="lazy"><figcaption>開いて待つ</figcaption></figure>
       <figure role="listitem"><img src="shots/room.jpg" alt="部屋の画面。パスワードと届いたリンクの一覧" width="552" height="1200" loading="lazy"><figcaption>届いたリンク</figcaption></figure>
       <figure role="listitem"><img src="shots/join.jpg" alt="部屋に入る画面。8文字のパスワードを入れる" width="552" height="1200" loading="lazy"><figcaption>パスワードでも入れる</figcaption></figure>
       <figure role="listitem"><img src="shots/history.jpg" alt="履歴の画面。12時間のあいだに届いたリンク" width="552" height="1200" loading="lazy"><figcaption>12時間の履歴</figcaption></figure>
     </div>
+    <dl>
+      <div><dt>となり同士で直接</dt><dd>サーバーを通さず、近くのスマホ同士でやりとりします。</dd></div>
+      <div><dt>12時間で消える</dt><dd>届いたリンクは12時間で自動で消えます。</dd></div>
+    </dl>
     <p class="soon">iPhone向けに近日公開します</p>
     <p class="hint">水面に触れてみてください</p>
   </main>
