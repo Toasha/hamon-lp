@@ -9,8 +9,8 @@
 :root {
   --water: #eef6ff;
   --shallows: #d3e8ff;
-  --indigo: #0a3a94;
-  --mist: #5b7ba3;
+  --indigo: #1d3045;
+  --mist: #54657a;
   --wave: #1a80ff;
 }
 @media (prefers-color-scheme: dark) {
