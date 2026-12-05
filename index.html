@@ -126,8 +126,10 @@
   }
   /* よくある質問:入れる前に気になる事だけ。囲まずに、問いと答えを2列に並べる */
   /* 問いと答えはくっつけ、質問と質問の間は広くとって、4つのまとまりに見せる */
-  /* 右の列は一番長い行の幅にする。広いと右に空きが残り、まとまりが左に寄って見える(左の列は折り返しを変えない幅) */
-  .faq dl { width: 100%; max-width: 760px; grid-template-columns: minmax(0, 21.5em) minmax(0, 20.2em); justify-content: center; gap: 52px 72px; text-align: left; }
+  /* 2列とも、右の列の一番長い行の幅にそろえる。左の列は字が短く、溝(左の字の終わりから右の Q. まで)が真ん中より左に来るので、
+     その差の半分(右の列 20.2em と左の一番長い行 約18.1em の差の半分)だけ右へ動かし、溝を見出しの真下に置く(ユーザーが決めた 2026-12-06) */
+  .faq dl { width: 100%; max-width: 760px; grid-template-columns: repeat(2, minmax(0, 20.2em)); justify-content: center; gap: 52px 72px; text-align: left; }
+  @media (min-width: 800px) { .faq dl { translate: 1.05em 0; } }
   .faq dt { line-height: 1.6; margin-bottom: 4px; }
   .faq dd { line-height: 1.75; text-wrap: pretty; }
   /* 問いに Q.、答えに A. の小さな印を添える。折り返した行は印の右にそろえる */
