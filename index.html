@@ -131,12 +131,17 @@
     .easier li:nth-child(2) img { justify-self: center; }
     .easier img { width: min(260px, 100%); }
   }
-  /* 画面:画面の一部を切り抜き、中の文字が読める大きさで3つ並べる。切り抜きは囲みの端まで入れる(窓) */
-  .screens ul { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
-  .screens li { display: grid; gap: 14px; align-content: start; }
-  .screens img { width: 100%; height: auto; display: block; border-radius: 20px; border: 1px solid rgba(10, 58, 148, 0.08); }
-  .screens b { font-size: 16px; font-weight: 700; letter-spacing: var(--track); }
-  @media (max-width: 700px) { .screens ul { grid-template-columns: 1fr; max-width: 360px; gap: 32px; } }
+  /* よくある質問:入れる前に気になる事だけ。囲まずに、問いと答えを2列に並べる */
+  /* 問いと答えはくっつけ、質問と質問の間は広くとって、4つのまとまりに見せる */
+  .faq dl { width: 100%; max-width: 760px; grid-template-columns: 1fr 1fr; gap: 52px 72px; text-align: left; }
+  .faq dt { line-height: 1.6; margin-bottom: 4px; }
+  .faq dd { line-height: 1.75; text-wrap: pretty; }
+  /* 問いに Q.、答えに A. の小さな印を添える。折り返した行は印の右にそろえる */
+  .faq dt, .faq dd { position: relative; padding-left: 28px; }
+  .faq dt::before, .faq dd::before { position: absolute; left: 0; font-weight: 700; }
+  .faq dt::before { content: "Q."; color: var(--wave); }
+  .faq dd::before { content: "A."; color: var(--mist); }
+  @media (max-width: 700px) { .faq dl { grid-template-columns: 1fr; gap: 36px; max-width: 21em; } }
   /* 終わり:囲まずに、水面の上にそのまま置く(触れた波が見えるように)。近日公開と、しくみの2つ */
 
   .closing .icon { width: 80px; height: 80px; border-radius: 18px; margin-bottom: 20px; }
@@ -161,9 +166,9 @@
     dl { grid-template-columns: 1fr; gap: 20px; width: min(22em, 100%); }
   }
   /* 開いたとき・見えてきたときに、文字がふっと浮かび上がる(紹介動画と同じ動き) */
-  .js main > * { opacity: 0; translate: 0 18px; transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), translate 0.9s cubic-bezier(0.16, 1, 0.3, 1); transition-delay: var(--delay, 0s); }
-  .js main > .shown { opacity: 1; translate: 0 0; }
-  @media (prefers-reduced-motion: reduce) { .js main > * { opacity: 1; translate: none; transition: none; } }
+  .js :is(main > :not(.easier), .easier h2, .easier li) { opacity: 0; translate: 0 18px; transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), translate 0.9s cubic-bezier(0.16, 1, 0.3, 1); transition-delay: var(--delay, 0s); }
+  .js :is(main > :not(.easier), .easier h2, .easier li).shown { opacity: 1; translate: 0 0; }
+  @media (prefers-reduced-motion: reduce) { .js :is(main > :not(.easier), .easier h2, .easier li) { opacity: 1; translate: none; transition: none; } }
 </style>
 </head>
 <body>
@@ -190,13 +195,14 @@
         <li><img src="shots/widget.png" alt="ホーム画面の届いたリンクのウィジェット" width="602" height="1139" loading="lazy"><b>ウィジェットを押すだけで<br>リンク先が開く</b></li>
       </ul>
     </section>
-    <section class="block screens">
-      <h2>アプリの画面</h2>
-      <ul>
-        <li><img src="shots/crop-join.jpg" alt="部屋に入る画面の、8文字のパスワードを入れる欄" width="720" height="460" loading="lazy"><b>パスワードでも入れる</b></li>
-        <li><img src="shots/crop-links.jpg" alt="部屋に届いたリンクが3つ並んだ一覧" width="720" height="460" loading="lazy"><b>届いたリンクは各自で開く</b></li>
-        <li><img src="shots/crop-history.jpg" alt="履歴の画面の、過去に届いたリンクの一覧" width="720" height="460" loading="lazy"><b>12時間は履歴に残る</b></li>
-      </ul>
+    <section class="block faq">
+      <h2>よくある質問</h2>
+      <dl>
+        <div><dt>Android でも使えますか？</dt><dd>今は iPhone だけです(iOS 26.6 以上)。</dd></div>
+        <div><dt>アカウントの登録は必要ですか？</dt><dd>いりません。最初に名前を決めるだけで使えます。</dd></div>
+        <div><dt>どのくらい近くにいれば使えますか？</dt><dd>同じお店や部屋にいれば使えます。同じ Wi-Fi につながっていると見つかりやすくなります。</dd></div>
+        <div><dt>アプリを使用するのにお金は必要ですか？</dt><dd>すべての機能を無料で使えます。</dd></div>
+      </dl>
     </section>
     <section class="block closing">
       <img class="icon" src="icon.png" alt="" width="104" height="104">
@@ -293,7 +299,8 @@
   const promo = document.querySelector(".promo");
   if (promo && !reduceMotion.matches) { promo.autoplay = true; promo.play().catch(() => {}); }
   // 文字の浮かび上がり:最初に見えているものは上から順に、あとは見えてきたときに
-  const items = [...document.querySelectorAll("main > *")];
+  // 使うほど楽になるの2つは、それぞれ見えてきたときに1つずつ
+  const items = [...document.querySelectorAll("main > :not(.easier), .easier h2, .easier li")];
   const show = el => el.classList.add("shown");
   if (!("IntersectionObserver" in window)) items.forEach(show);
   else {
