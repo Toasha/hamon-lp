@@ -4,39 +4,251 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#eef6ff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0a1730" media="(prefers-color-scheme: dark)">
-<title>部屋に入る - Hamon</title>
-<meta name="description" content="Hamon の部屋に入るためのパスワード">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="robots" content="noindex">
+<title>Hamon</title>
 <link rel="icon" href="icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="doc.css">
+<!--
+  部屋のリンク(https://hamon.toasha.me/join?code=パスワード)の中継。
+  Hamon が入っていれば、ふつうは iPhone がこのページを開かずに Hamon を開く(.well-known/apple-app-site-association)。
+  LINE などのアプリの中のブラウザではそれが働かない事があるので、ここから Hamon 専用のリンク(hamon://join)で開き直す。
+  開けなかった時は、押して開くボタンを出す(アプリの中のブラウザは、押さないと別のアプリを開かせない事が多い)。
+-->
+<style>
+  :root {
+    --ink: #1d3045;
+    --mist: #54657a;
+    --wave: #1a80ff;
+    --bg-edge: #eef6ff;
+    --glass-top: rgba(255, 255, 255, 0.55);
+    --glass-bottom: rgba(255, 255, 255, 0.22);
+    --glass-edge: rgba(255, 255, 255, 0.9);
+    --shadow: rgba(10, 58, 148, 0.10);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ink: #d6e9ff;
+      --mist: #8eaed6;
+      --wave: #5aaaff;
+      --bg-edge: #000;
+      --glass-top: rgba(255, 255, 255, 0.16);
+      --glass-bottom: rgba(255, 255, 255, 0.06);
+      --glass-edge: rgba(255, 255, 255, 0.18);
+      --shadow: rgba(0, 0, 0, 0.30);
+    }
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { height: 100%; }
+  body {
+    min-height: 100%; display: grid; place-items: center; color: var(--ink);
+    font-family: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", system-ui, sans-serif;
+    letter-spacing: -0.01em; -webkit-font-smoothing: antialiased;
+    background: var(--bg-edge);
+  }
+  .stage { display: grid; justify-items: center; gap: 22px; padding: 24px; text-align: center; width: min(360px, 100%); }
+  /* 水面。アプリの HamonWater.metal と同じ計算で、アイコンの所から静かな輪が広がる */
+  #water { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: -1; }
+  .icon { width: 76px; height: 76px; border-radius: 18px; box-shadow: 0 10px 28px rgba(10, 58, 148, 0.18); position: relative; }
+  .status { font-size: 15px; font-weight: 600; line-height: 1.7; word-break: auto-phrase; text-wrap: pretty; }
+  .settled .status { color: var(--mist); font-weight: 500; font-size: 14px; }
+  .later { display: grid; justify-items: center; gap: 18px; opacity: 0; translate: 0 8px; transition: opacity .5s, translate .5s cubic-bezier(.16, 1, .3, 1); }
+  /* 出る前から場所をとっておき、ボタンが出てもアイコン(波紋の中心)が動かないようにする */
+  .later[hidden] { display: grid; visibility: hidden; }
+  .settled .later { opacity: 1; translate: 0 0; }
+  /* アプリのホームのボタンと同じ、軽いガラス */
+  .open {
+    display: flex; align-items: center; gap: 10px; padding: 15px 30px; border-radius: 999px;
+    text-decoration: none; color: var(--ink); font-weight: 700; font-size: 16px;
+    background: linear-gradient(180deg, var(--glass-top), var(--glass-bottom));
+    -webkit-backdrop-filter: blur(3px) saturate(1.4); backdrop-filter: blur(3px) saturate(1.4);
+    border: 1px solid var(--glass-edge);
+    box-shadow: 0 10px 26px var(--shadow), inset 0 1px 0 var(--glass-edge);
+    transition: scale .15s;
+  }
+  .open:active { scale: 0.97; }
+  .open img { width: 22px; height: 22px; border-radius: 6px; }
+  .install { font-size: 12px; color: var(--mist); word-break: auto-phrase; }
+  .install a { color: var(--wave); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  .open[hidden] { display: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .later { transition: none; translate: none; }
+  }
+</style>
 </head>
 <body>
-<main>
-  <a class="back" href="./"><img src="icon.png" alt="">Hamon</a>
-  <h1>部屋に入る</h1>
-  <p>Hamon の部屋に誘われました。Hamon を開いて「部屋に入る」で、このパスワードを入力してください。</p>
-  <p class="card" style="text-align:center;font-size:2rem;font-weight:700;letter-spacing:.12em" id="code" aria-label="パスワード">--------</p>
-  <p><button type="button" id="copy">パスワードをコピー</button> <span id="copied" hidden>コピーしました</span></p>
-  <h2>Hamon を持っていない時</h2>
-  <p>Hamon は iPhone のアプリです。App Store で近日公開します。</p>
-  <p>部屋は、近くにいる人どうしでしかつながりません。</p>
-</main>
-<footer>
-  <nav><a href="./">トップ</a><a href="support.html">サポート</a><a href="privacy.html">プライバシーポリシー</a></nav>
-  <span>© 2026 とあしゃ</span>
-</footer>
+  <canvas id="water" aria-hidden="true"></canvas>
+  <main class="stage">
+    <img class="icon" id="icon" src="icon.png" alt="Hamon" width="76" height="76">
+    <p class="status" id="status" role="status">Hamon を開いています</p>
+    <div class="later" id="later" hidden>
+      <a class="open" id="open" href="hamon://"><img src="icon.png" alt="">Hamon を開く</a>
+      <p class="install">Hamonをまだインストールしていない場合は<a href="./">こちら</a></p>
+    </div>
+  </main>
 <script>
-// リンクの ?code= のパスワードを出す(8文字、パスワードに使う字だけ。合わなければ出さない)
-const code = (new URLSearchParams(location.search).get("code") || "").toUpperCase();
-const valid = /^[A-HJ-KM-NP-Z2-9]{8}$/.test(code);
-document.getElementById("code").textContent = valid ? code : "--------";
-document.getElementById("copy").hidden = !valid;
-document.getElementById("copy").addEventListener("click", async () => {
-  try { await navigator.clipboard.writeText(code); document.getElementById("copied").hidden = false; } catch {}
-});
+(() => {
+  // リンクの ?code= のパスワード(8文字、パスワードに使う字だけ)。合わなければ、部屋を指さずに Hamon だけ開く
+  const code = (new URLSearchParams(location.search).get("code") || "").toUpperCase();
+  const appURL = /^[A-HJ-KM-NP-Z2-9]{8}$/.test(code) ? `hamon://join?code=${code}` : "hamon://";
+  const status = document.getElementById("status");
+  const later = document.getElementById("later");
+  const open = document.getElementById("open");
+  open.href = appURL;
+  const ua = navigator.userAgent;
+  const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  // LINE などのアプリの中のブラウザ。ここでは https のリンクから Hamon に移れない事があるので、自動で開き直す
+  // Safari では、Hamon が入っていればこのページを通らずに開くので、ここに来たら自動では移らない
+  // (入っていない時に自動で移ると「アドレスが無効」の警告が出るため)
+  const inApp = /\bLine\/|FBAN|FBAV|Instagram|Twitter/i.test(ua);
+
+  // 文を出し分けてボタンを出す。failed の時だけ、開けなかった事を伝える
+  let settled = false;
+  const settle = failed => {
+    if (settled) return;
+    settled = true;
+    if (failed) status.innerHTML = "Hamonを起動できませんでした。<br>下のボタンを押して再度試してみてください";
+    else status.hidden = true;
+    later.hidden = false;
+    requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add("settled")));
+  };
+
+  // iPhone 以外では Hamon を開けないので、ボタンは出さず、入れ方の案内だけにする
+  if (!isIOS) { open.hidden = true; settle(false); return; }
+  if (!inApp) { settle(false); return; }
+
+  // Hamon に移れたら、このページは裏に回る。戻ってきた時は、開けなかった文を消して、もう一度開けるボタンだけ残す
+  let left = false;
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) { left = true; return; }
+    if (!left) return;
+    settle(false);
+    status.hidden = true;
+  });
+  setTimeout(() => { if (!document.hidden && !left) settle(true); }, 1500);
+  location.href = appURL;
+})();
+</script>
+<script>
+// 水面。アプリの Hamon/Views/Ripple/HamonWater.metal(hamonWater)を WebGL に移した物
+// 水の底(白から淡い青へのグラデーション)を、輪の高さの傾きで屈折させ、光に向いた斜面と谷に青をなじませる
+// いつもの輪は2本、7秒で一周。ページを開いた時に1本(入室の波)、触れた所に滴
+(() => {
+  const canvas = document.getElementById("water");
+  const gl = canvas.getContext("webgl", { premultipliedAlpha: false, antialias: false });
+  if (!gl) return;
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const dark = matchMedia("(prefers-color-scheme: dark)");
+  const vs = `attribute vec2 p; void main() { gl_Position = vec4(p, 0.0, 1.0); }`;
+  const fs = `
+precision highp float;
+uniform vec2 size; uniform float dpr; uniform vec2 center; uniform float time;
+uniform float pulseAge; uniform vec4 drops[6];
+uniform vec3 blue; uniform vec3 base;
+uniform float thin; uniform float calm;
+const float PI = 3.14159265;
+const float period = 7.0;
+uniform float wavelength;
+void addSource(inout float height, inout vec2 gradient, vec2 position, vec2 origin, float radius, float amplitude, float width, float k) {
+  vec2 d = position - origin; float r = length(d);
+  if (r < 0.001 || amplitude <= 0.0) return;
+  float x = r - radius; float g = exp(-(x * x) / (width * width));
+  float c = cos(k * x); float s = sin(k * x);
+  height += amplitude * c * g;
+  gradient += (d / r) * (amplitude * (-k * s - 2.0 * x / (width * width) * c) * g);
+}
+float ambientFade(float p) { return pow(1.0 - p, 1.6) * smoothstep(0.0, 0.12, p); }
+vec3 floorColor(vec2 position) {
+  // 水の底:systemBackground に、上 18% から下 4% の青を重ねる
+  float t = clamp(position.y / size.y, 0.0, 1.0);
+  return mix(base, blue, mix(0.18, 0.04, t));
+}
+void main() {
+  vec2 position = vec2(gl_FragCoord.x, size.y * dpr - gl_FragCoord.y) / dpr;
+  float maxRadius = length(size) * 0.65;
+  float height = 0.0; vec2 gradient = vec2(0.0);
+  for (int i = 0; i < 2; i++) {
+    float p = fract(time / period + float(i) / 2.0);
+    float k = 2.0 * PI / (wavelength * (1.0 + 0.8 * p));
+    addSource(height, gradient, position, center, maxRadius * p, 2.0 * calm * ambientFade(p), (40.0 + 70.0 * p) * thin, k);
+  }
+  float pp = pulseAge / 3.2;
+  if (pp > 0.0 && pp < 1.0) {
+    float eased = 1.0 - pow(1.0 - pp, 2.0);
+    float k = 2.0 * PI / (wavelength * (1.0 + 0.6 * pp));
+    addSource(height, gradient, position, center, maxRadius * eased, 4.5 * calm * pow(1.0 - pp, 1.5), (45.0 + 60.0 * pp) * thin, k);
+  }
+  for (int i = 0; i < 6; i++) {
+    vec4 dr = drops[i]; float p = dr.z / 4.0;
+    if (p <= 0.0 || p >= 1.0) continue;
+    float eased = 1.0 - pow(1.0 - p, 1.8);
+    float k = 2.0 * PI / (wavelength * (1.0 + 0.8 * p));
+    float amplitude = 2.6 * calm * dr.w * pow(1.0 - p, 1.6) * smoothstep(0.0, 0.04, p);
+    addSource(height, gradient, position, dr.xy, maxRadius * 0.55 * eased, amplitude, (35.0 + 70.0 * p) * thin, k);
+  }
+  vec3 color = floorColor(clamp(position - gradient * 12.0, vec2(0.5), size - 0.5));
+  vec3 normal = normalize(vec3(-gradient * 1.6, 1.0));
+  vec3 light = normalize(vec3(-0.45, -0.6, 1.0));
+  float highlight = clamp((dot(normal, light) - light.z) * 1.4, 0.0, 0.25);
+  float trough = clamp(-height * 0.06, 0.0, 0.18);
+  color = mix(color, blue, (highlight + trough) * 0.5);
+  gl_FragColor = vec4(color, 1.0);
+}`;
+  const shader = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+  const program = gl.createProgram();
+  gl.attachShader(program, shader(gl.VERTEX_SHADER, vs));
+  gl.attachShader(program, shader(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
+  gl.useProgram(program);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(program, "p");
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  const u = name => gl.getUniformLocation(program, name);
+  const icon = document.getElementById("icon");
+  let width = 0, height = 0, dpr = 1;
+  const resize = () => {
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    width = innerWidth; height = innerHeight;
+    canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+  };
+  resize();
+  addEventListener("resize", resize);
+  // アプリより細く、控えめに(アプリの値は THIN 1・CALM 1・波長 70)。ユーザーが見比べて決めた(2026-12-06)
+  const THIN = 0.55;
+  const CALM = 0.6;
+  const WAVELENGTH = 70 * THIN;
+  const start = performance.now();
+  const drops = [];
+  addEventListener("pointerdown", e => {
+    drops.push({ x: e.clientX, y: e.clientY, t: performance.now() });
+    if (drops.length > 6) drops.shift();
+  });
+  const frame = now => {
+    const seconds = (now - start) / 1000;
+    const r = icon.getBoundingClientRect();
+    gl.uniform2f(u("size"), width, height);
+    gl.uniform1f(u("dpr"), dpr);
+    gl.uniform2f(u("center"), r.left + r.width / 2, r.top + r.height / 2);
+    // 動きを減らす設定の時は、輪を止めたままにする(アプリと同じ)
+    gl.uniform1f(u("time"), reduceMotion.matches ? 2.0 : seconds);
+    gl.uniform1f(u("pulseAge"), reduceMotion.matches ? -1 : seconds - 0.2);
+    const values = new Float32Array(24);
+    drops.forEach((d, i) => values.set([d.x, d.y, (now - d.t) / 1000, 1], i * 4));
+    gl.uniform4fv(u("drops"), values);
+    // アプリの水面の青。暗い設定では少し明るい青、地は黒
+    gl.uniform3fv(u("blue"), dark.matches ? [0.04, 0.52, 1.0] : [0.0, 0.48, 1.0]);
+    gl.uniform3fv(u("base"), dark.matches ? [0, 0, 0] : [1, 1, 1]);
+    gl.uniform1f(u("thin"), THIN);
+    gl.uniform1f(u("calm"), CALM);
+    gl.uniform1f(u("wavelength"), WAVELENGTH);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+})();
 </script>
 </body>
 </html>

@@ -1,0 +1,20 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "WTG8DCR86Z.me.toasha.hamon"
+        ],
+        "components": [
+          {
+            "/": "/join",
+            "?": {
+              "code": "????????"
+            },
+            "comment": "部屋に入るリンク(?code= に8文字のパスワード)"
+          }
+        ]
+      }
+    ]
+  }
+}
