@@ -126,7 +126,8 @@
   }
   /* よくある質問:入れる前に気になる事だけ。囲まずに、問いと答えを2列に並べる */
   /* 問いと答えはくっつけ、質問と質問の間は広くとって、4つのまとまりに見せる */
-  .faq dl { width: 100%; max-width: 760px; grid-template-columns: 1fr 1fr; gap: 52px 72px; text-align: left; }
+  /* 右の列は一番長い行の幅にする。広いと右に空きが残り、まとまりが左に寄って見える(左の列は折り返しを変えない幅) */
+  .faq dl { width: 100%; max-width: 760px; grid-template-columns: minmax(0, 21.5em) minmax(0, 20.2em); justify-content: center; gap: 52px 72px; text-align: left; }
   .faq dt { line-height: 1.6; margin-bottom: 4px; }
   .faq dd { line-height: 1.75; text-wrap: pretty; }
   /* 問いに Q.、答えに A. の小さな印を添える。折り返した行は印の右にそろえる */
@@ -134,7 +135,7 @@
   .faq dt::before, .faq dd::before { position: absolute; left: 0; font-weight: 700; }
   .faq dt::before { content: "Q."; color: var(--wave); }
   .faq dd::before { content: "A."; color: var(--mist); }
-  @media (max-width: 700px) { .faq dl { grid-template-columns: 1fr; gap: 36px; max-width: 21em; } }
+  @media (max-width: 700px) { .faq dl { grid-template-columns: minmax(0, 20.2em); gap: 36px; } }
   /* 終わり:囲まずに、水面の上にそのまま置く(触れた波が見えるように)。近日公開と、しくみの2つ */
 
   .closing .icon { width: 80px; height: 80px; border-radius: 18px; margin-bottom: 20px; }
