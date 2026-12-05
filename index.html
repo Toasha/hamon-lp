@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#eef6ff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0a1730" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#02182e" media="(prefers-color-scheme: dark)">
 <title>Hamon</title>
 <meta name="description" content="QRコードを1人が読むだけで、近くにいる仲間のiPhoneにリンクが届くアプリ。お店の注文や連絡先の交換をもっと楽に、簡単にすることができます。">
 <meta property="og:title" content="Hamon">
@@ -37,11 +37,12 @@
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --water: #0a1730;
-      --shallows: #0e2346;
-      --indigo: #d6e9ff;
-      --mist: #8eaed6;
-      --wave: #5aaaff;
+      /* アプリの暗い設定に合わせる。地は黒に上から青がにじむ(水面が描く)。文字は HamonInk の白みの青、添え文はその 6 割 */
+      --water: #02182e;
+      --shallows: #0b2238;
+      --indigo: #e0ebf5;
+      --mist: #959fab;
+      --wave: #0a84ff;
     }
   }
   * { box-sizing: border-box; margin: 0; }
@@ -115,12 +116,27 @@
     -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent);
     mask-image: linear-gradient(to bottom, #000 72%, transparent);
   }
-  .easier li:nth-child(2) img { justify-self: end; }
+  .easier li:nth-child(2) .shot { justify-self: end; }
+  /* 暗い設定では、暗い設定のアプリで撮った画面に替える。枠は明るい絵と同じ黒い縁とチタンの線を CSS で描き、上だけ見せる */
+  .easier .dark { display: none; }
+  @media (prefers-color-scheme: dark) {
+    .easier .light { display: none; }
+    .easier .dark {
+      display: block; width: 236px; aspect-ratio: 603 / 720; height: auto; margin: 22px 32px 0;
+      border: 6px solid #08090b; border-bottom: 0; border-radius: 40px 40px 0 0;
+      box-shadow: 0 0 0 1.5px #53514e;
+      -webkit-mask-image: linear-gradient(to bottom, #000 66%, transparent);
+      mask-image: linear-gradient(to bottom, #000 66%, transparent);
+    }
+  }
+  @media (prefers-color-scheme: dark) and (max-width: 700px) {
+    .easier .dark { width: 205px; margin: 19px 28px 0; border-width: 5px; border-radius: 35px 35px 0 0; }
+  }
   @media (max-width: 700px) {
     .easier ul { gap: 48px; }
     .easier li { grid-template-columns: 1fr; gap: 16px; justify-items: center; }
     .easier li b, .easier li:nth-child(2) b { order: -1; justify-self: center; text-align: center; font-size: 18px; }
-    .easier li:nth-child(2) img { justify-self: center; }
+    .easier li:nth-child(2) .shot { justify-self: center; }
     .easier img { width: min(260px, 100%); }
   }
   /* よくある質問:入れる前に気になる事だけ。囲まずに、問いと答えを2列に並べる */
@@ -182,8 +198,8 @@
     <section class="block easier">
       <h2>使うほど楽になる</h2>
       <ul>
-        <li><img src="shots/auto-join.png" alt="友達の部屋に自動で入った画面" width="602" height="1139" loading="lazy"><b>友達の部屋には<br>2回目から自動で入れる</b></li>
-        <li><img src="shots/widget.png" alt="ホーム画面の届いたリンクのウィジェット" width="602" height="1139" loading="lazy"><b>ウィジェットを押すだけで<br>リンク先が開く</b></li>
+        <li><span class="shot"><img class="light" src="shots/auto-join.png" alt="友達の部屋に自動で入った画面" width="602" height="1139" loading="lazy"><img class="dark" src="shots/auto-join-dark.jpg" alt="友達の部屋に自動で入った画面" width="603" height="720" loading="lazy"></span><b>友達の部屋には<br>2回目から自動で入れる</b></li>
+        <li><span class="shot"><img class="light" src="shots/widget.png" alt="ホーム画面の届いたリンクのウィジェット" width="602" height="1139" loading="lazy"><img class="dark" src="shots/widget-dark.jpg" alt="ホーム画面の届いたリンクのウィジェット" width="603" height="720" loading="lazy"></span><b>ウィジェットを押すだけで<br>リンク先が開く</b></li>
       </ul>
     </section>
     <section class="block faq">
@@ -223,69 +239,20 @@
     document.body.appendChild(bmc);
   }
   </script>
+<script type="module">
+// 水面:アプリと同じ見た目(water.js)。LP では、いつもの輪は出さず、開いた時の一滴と触れた所の滴だけ
+import { startWater } from "./water.js";
+const { drop } = startWater(document.getElementById("water"), {
+  ambient: false, pulse: false, thin: 0.55, calm: 0.6,
+  // 明るい設定は今の地の色(#eef6ff)のまま。暗い設定はアプリと同じ、黒に上から青がにじむ地
+  floor: { light: [0.067, 0.067], dark: [0.18, 0.04] },
+});
+// 開いたときに一度だけ、真ん中に一滴
+setTimeout(() => drop(innerWidth / 2, innerHeight * 0.38, 1.2), 500);
+</script>
 <script>
-// 水面:落ちた滴ごとの波を「水面の高さ」として足し合わせ、その傾きの明るさで描く(アプリの背景と同じ考え方)
-// 波が重なると、強め合ったり打ち消し合ったりする
 (() => {
-  const canvas = document.getElementById("water");
-  const ctx = canvas.getContext("2d");
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
-  const scale = 4;            // 1/4 の解像度で計算して軽くする
-  const lifetime = 4.5;       // 1つの波が消えるまでの秒数
-  const speed = 150;          // 広がる速さ(計算用の画素/秒)
-  const wavelength = 22;
-  const k = 2 * Math.PI / wavelength;
-  let w = 0, h = 0, image, drops = [], running = false;
-
-  function resize() {
-    w = Math.ceil(innerWidth / scale);
-    h = Math.ceil(innerHeight / scale);
-    canvas.width = w; canvas.height = h;
-    image = ctx.createImageData(w, h);
-  }
-
-  function drop(x, y, strength = 1) {
-    if (reduceMotion.matches) return;
-    drops.push({ x: x / scale, y: y / scale, t: performance.now() / 1000, s: strength });
-    if (drops.length > 8) drops.shift();
-    if (!running) { running = true; requestAnimationFrame(frame); }
-  }
-
-  function wave(src, px, py, now) {
-    const age = now - src.t;
-    const dx = px - src.x, dy = py - src.y;
-    const r = Math.hypot(dx, dy) || 0.001;
-    const x = r - speed * age;
-    const width = 14 + age * 10;
-    const envelope = Math.exp(-(x * x) / (width * width));
-    const fade = Math.pow(1 - age / lifetime, 1.6) * src.s;
-    // 高さの r 方向の傾きを、向きつきで返す
-    const slope = -k * Math.sin(k * x) * envelope * fade;
-    return [slope * dx / r, slope * dy / r];
-  }
-
-  function frame() {
-    const now = performance.now() / 1000;
-    drops = drops.filter(d => now - d.t < lifetime);
-    const data = image.data;
-    for (let py = 0; py < h; py++) {
-      for (let px = 0; px < w; px++) {
-        let gx = 0, gy = 0;
-        for (const d of drops) { const g = wave(d, px, py, now); gx += g[0]; gy += g[1]; }
-        // 左上からの光に向いた斜面だけ、ほんのり明るく
-        const lit = Math.max(0, -(gx * 0.55 + gy * 0.8)) * 1.6;
-        const i = (py * w + px) * 4;
-        data[i] = 26; data[i + 1] = 128; data[i + 2] = 255;
-        data[i + 3] = Math.min(255, lit * 255 * 0.32);
-      }
-    }
-    ctx.putImageData(image, 0, 0);
-    if (drops.length) requestAnimationFrame(frame); else { running = false; ctx.clearRect(0, 0, w, h); }
-  }
-
-  resize();
-  addEventListener("resize", resize);
-  addEventListener("pointerdown", e => drop(e.clientX, e.clientY));
   // 紹介の動画は、動きを減らす設定でなければ自動で流す
   const promo = document.querySelector(".promo");
   if (promo && !reduceMotion.matches) { promo.autoplay = true; promo.play().catch(() => {}); }
@@ -306,8 +273,6 @@
     }, { rootMargin: "0px 0px -8% 0px" });
     items.forEach(el => io.observe(el));
   }
-  // 開いたときに一度だけ、真ん中に一滴
-  setTimeout(() => drop(innerWidth / 2, innerHeight * 0.38, 1.2), 500);
 })();
 </script>
 <script>
