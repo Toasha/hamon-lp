@@ -116,29 +116,12 @@
     -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent);
     mask-image: linear-gradient(to bottom, #000 72%, transparent);
   }
-  .easier .shot { display: grid; }
-  .easier li:nth-child(2) .shot { justify-self: end; }
-  /* 暗い設定では、暗い設定のアプリで撮った画面に替える。枠は明るい絵と同じ黒い縁とチタンの線を CSS で描き、上だけ見せる */
-  .easier .dark { display: none; }
-  @media (prefers-color-scheme: dark) {
-    .easier .light { display: none; }
-    .easier .dark {
-      display: block; width: 236px; aspect-ratio: 603 / 720; height: auto; margin: 22px 32px 0;
-      border: 6px solid #08090b; border-bottom: 0; border-radius: 40px 40px 0 0;
-      box-shadow: 0 0 0 1.5px #53514e;
-      -webkit-mask-image: linear-gradient(to bottom, #000 66%, transparent);
-      mask-image: linear-gradient(to bottom, #000 66%, transparent);
-    }
-  }
-  @media (prefers-color-scheme: dark) and (max-width: 700px) {
-    .easier .dark { width: 205px; margin: 19px 28px 0; border-width: 5px; border-radius: 35px 35px 0 0; }
-  }
+  .easier li:nth-child(2) img { justify-self: end; }
   @media (max-width: 700px) {
     .easier ul { gap: 48px; }
     .easier li { grid-template-columns: 1fr; gap: 16px; justify-items: center; }
     .easier li b, .easier li:nth-child(2) b { order: -1; justify-self: center; text-align: center; font-size: 18px; }
-    /* 枠の幅が % で決まる絵は、包みの幅が広がるので、包みの中で真ん中に置く */
-    .easier .shot, .easier li:nth-child(2) .shot { justify-self: stretch; justify-items: center; }
+    .easier li:nth-child(2) img { justify-self: center; }
     .easier img { width: min(260px, 100%); }
   }
   /* よくある質問:入れる前に気になる事だけ。囲まずに、問いと答えを2列に並べる */
@@ -200,8 +183,8 @@
     <section class="block easier">
       <h2>使うほど楽になる</h2>
       <ul>
-        <li><span class="shot"><img class="light" src="shots/auto-join.png" alt="友達の部屋に自動で入った画面" width="602" height="1139" loading="lazy"><img class="dark" src="shots/auto-join-dark.jpg" alt="友達の部屋に自動で入った画面" width="603" height="720" loading="lazy"></span><b>友達の部屋には<br>2回目から自動で入れる</b></li>
-        <li><span class="shot"><img class="light" src="shots/widget.png" alt="ホーム画面の届いたリンクのウィジェット" width="602" height="1139" loading="lazy"><img class="dark" src="shots/widget-dark.jpg" alt="ホーム画面の届いたリンクのウィジェット" width="603" height="720" loading="lazy"></span><b>ウィジェットを押すだけで<br>リンク先が開く</b></li>
+        <li><img src="shots/auto-join.png" alt="友達の部屋に自動で入った画面" width="602" height="1139" loading="lazy"><b>友達の部屋には<br>2回目から自動で入れる</b></li>
+        <li><img src="shots/widget.png" alt="ホーム画面の届いたリンクのウィジェット" width="602" height="1139" loading="lazy"><b>ウィジェットを押すだけで<br>リンク先が開く</b></li>
       </ul>
     </section>
     <section class="block faq">
