@@ -135,6 +135,11 @@
   .faq dl { width: 100%; max-width: 760px; grid-template-columns: 1fr 1fr; gap: 40px 56px; text-align: left; }
   .faq dt { margin-bottom: 6px; }
   .faq dd { text-wrap: pretty; }
+  /* 問いに Q.、答えに A. の小さな印を添える。折り返した行は印の右にそろえる */
+  .faq dt, .faq dd { position: relative; padding-left: 28px; }
+  .faq dt::before, .faq dd::before { position: absolute; left: 0; font-weight: 700; }
+  .faq dt::before { content: "Q."; color: var(--wave); }
+  .faq dd::before { content: "A."; color: var(--mist); }
   @media (max-width: 700px) { .faq dl { grid-template-columns: 1fr; gap: 28px; max-width: 22em; } }
   /* 終わり:囲まずに、水面の上にそのまま置く(触れた波が見えるように)。近日公開と、しくみの2つ */
 
