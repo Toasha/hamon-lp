@@ -15,15 +15,19 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --water: #0a1730;
-    --shallows: #0e2346;
-    --indigo: #d6e9ff;
-    --mist: #8eaed6;
-    --wave: #5aaaff;
+    /* アプリの暗い設定に合わせる。地は黒に上から青がにじむ(この頁は水面がないので、地に直接グラデーションを敷く)。文字は HamonInk の白みの青、添え文はその 6 割 */
+    --water: #02182e;
+    --shallows: #0b2238;
+    --indigo: #e0ebf5;
+    --mist: #959fab;
+    --wave: #0a84ff;
   }
 }
 * { box-sizing: border-box; margin: 0; }
 html, body { background: var(--water); }
+@media (prefers-color-scheme: dark) {
+  body { background: linear-gradient(#02182e, #00050a) fixed; }
+}
 body {
   color: var(--indigo);
   font-family: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", system-ui, sans-serif;
