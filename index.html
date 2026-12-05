@@ -116,6 +116,7 @@
     -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent);
     mask-image: linear-gradient(to bottom, #000 72%, transparent);
   }
+  .easier .shot { display: grid; }
   .easier li:nth-child(2) .shot { justify-self: end; }
   /* 暗い設定では、暗い設定のアプリで撮った画面に替える。枠は明るい絵と同じ黒い縁とチタンの線を CSS で描き、上だけ見せる */
   .easier .dark { display: none; }
@@ -136,7 +137,8 @@
     .easier ul { gap: 48px; }
     .easier li { grid-template-columns: 1fr; gap: 16px; justify-items: center; }
     .easier li b, .easier li:nth-child(2) b { order: -1; justify-self: center; text-align: center; font-size: 18px; }
-    .easier li:nth-child(2) .shot { justify-self: center; }
+    /* 枠の幅が % で決まる絵は、包みの幅が広がるので、包みの中で真ん中に置く */
+    .easier .shot, .easier li:nth-child(2) .shot { justify-self: stretch; justify-items: center; }
     .easier img { width: min(260px, 100%); }
   }
   /* よくある質問:入れる前に気になる事だけ。囲まずに、問いと答えを2列に並べる */
