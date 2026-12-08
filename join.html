@@ -88,8 +88,8 @@
     <img class="icon" id="icon" src="icon.png" alt="Hamon" width="76" height="76">
     <p class="status" id="status" role="status">Hamon を開いています</p>
     <div class="later" id="later" hidden>
-      <a class="open" id="open" href="hamon://"><img src="icon.png" alt="">Hamon を開く</a>
-      <p class="install">Hamonをまだインストールしていない場合は<a href="./">こちら</a></p>
+      <a class="open" id="open" href="hamon://"><img src="icon.png" alt=""><span id="open-label">Hamon を開く</span></a>
+      <p class="install" id="install">Hamonをまだインストールしていない場合は<a href="./">こちら</a></p>
     </div>
   </main>
 <script>
@@ -101,6 +101,16 @@
   const later = document.getElementById("later");
   const open = document.getElementById("open");
   open.href = appURL;
+  // 言葉:ブラウザの言語に日本語が入っていなければ、英語で出す。日本語が入っていれば、今までどおり日本語
+  // (リンクの下に出る札の文は、アプリの言語で分けている。英語のアプリのリンクは en/join.html)
+  const langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "ja"];
+  const en = !langs.some(l => /^ja\b/i.test(l));
+  if (en) {
+    document.documentElement.lang = "en";
+    status.textContent = "Opening Hamon";
+    document.getElementById("open-label").textContent = "Open Hamon";
+    document.getElementById("install").innerHTML = 'Don’t have Hamon yet? <a href="en/">Learn more</a>';
+  }
   const ua = navigator.userAgent;
   const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   // LINE などのアプリの中のブラウザ。ここでは https のリンクから Hamon に移れない事があるので、自動で開き直す
@@ -113,7 +123,7 @@
   const settle = failed => {
     if (settled) return;
     settled = true;
-    if (failed) status.innerHTML = "Hamonを起動できませんでした。<br>下のボタンを押して再度試してみてください";
+    if (failed) status.innerHTML = en ? "Couldn’t open Hamon.<br>Tap the button below to try again." : "Hamonを起動できませんでした。<br>下のボタンを押して再度試してみてください";
     else status.hidden = true;
     later.hidden = false;
     requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add("settled")));

@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#eef6ff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#02182e" media="(prefers-color-scheme: dark)">
+<title>Hamon</title>
+<meta name="description" content="Hamon is an iPhone app that sends a link to the iPhones of friends nearby when just one person scans a QR code. It makes ordering at restaurants and exchanging contacts quicker and easier.">
+<meta property="og:title" content="Hamon">
+<meta property="og:description" content="One scan. Everyone gets the link.">
+<meta property="og:image" content="https://hamon.toasha.me/icon.png">
+<link rel="icon" href="../icon.png">
+<link rel="apple-touch-icon" href="../icon.png">
+<link rel="alternate" hreflang="ja" href="https://hamon.toasha.me/">
+<link rel="alternate" hreflang="en" href="https://hamon.toasha.me/en/">
+<link rel="alternate" hreflang="x-default" href="https://hamon.toasha.me/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* 英語のページは、はなぞめフォントを使わず Zen Maru Gothic で出す(日本語のページで、はなぞめを読み込むまでの代わりに出している書体)
+     はなぞめの英字は幅がそろった手書きで、’ や “ ” が全角になり、英文が読みにくいため。3.6MB の読み込みも省ける */
+  :root {
+    --water: #eef6ff;
+    --shallows: #d3e8ff;
+    --indigo: #1d3045;
+    --mist: #54657a;
+    --wave: #1a80ff;
+    /* 日本語のページは、はなぞめの仮名に合わせて詰めている。英字は詰めない */
+    --track: 0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      /* アプリの暗い設定に合わせる。地は黒に上から青がにじむ(水面が描く)。文字は HamonInk の白みの青、添え文はその 6 割 */
+      --water: #02182e;
+      --shallows: #0b2238;
+      --indigo: #e0ebf5;
+      --mist: #959fab;
+      --wave: #0a84ff;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; }
+  /* 背景は1色だけにする。グラデーションだと、上下に引っぱったときに端の色がずれて見える */
+  html, body { background: var(--water); }
+  body {
+    min-height: 100vh;
+    color: var(--indigo);
+    font-family: "Zen Maru Gothic", ui-rounded, "Hiragino Maru Gothic ProN", system-ui, sans-serif;
+    font-weight: 400;
+    letter-spacing: var(--track);
+    overflow-x: hidden;
+  }
+  /* 触れる水面。タップしたところに一滴落ちる */
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  main {
+    position: relative;
+    min-height: 100vh;
+    display: grid;
+    /* 列の幅を画面の幅に収める。決めないと、一番長い行に合わせて広がってはみ出す */
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    justify-items: center;
+    gap: 32px;
+    padding: 64px 16px;
+    text-align: center;
+    pointer-events: none; /* 水面に触れられるよう、文字の上でもタップを通す */
+  }
+  /* 中の要素が画面の幅を超えて広がらないようにする(スマホで右が切れないように) */
+  main > * { max-width: 100%; }
+  .icon { width: 104px; height: 104px; border-radius: 23px; box-shadow: 0 14px 44px rgba(26, 128, 255, 0.22); }
+  h1 {
+    font-weight: 700;
+    font-size: clamp(30px, 7vw, 46px);
+    line-height: 1.4;
+    letter-spacing: var(--track);
+  }
+  dl {
+    display: grid;
+    max-width: 560px;
+  }
+  dt { font-weight: 700; font-size: 16px; letter-spacing: var(--track); margin-bottom: 8px; }
+  dd { color: var(--mist); font-size: 14px; line-height: 1.85; text-wrap: balance; word-break: auto-phrase; }
+  /* 紹介の動画。音なしでくり返す */
+  .promo {
+    width: min(860px, 100%); aspect-ratio: 16 / 9; height: auto;
+    border-radius: 24px; display: block;
+    box-shadow: 0 16px 48px rgba(10, 58, 148, 0.10);
+    background: var(--water);
+  }
+  /* 欄:囲まずに地の上に置く。欄の中はつめ、欄と欄の間だけ広くとって、まとまりに見せる */
+  .block { width: min(960px, 100%); margin-top: 128px; display: grid; justify-items: center; }
+  .block h2 { font-size: clamp(22px, 3.2vw, 26px); font-weight: 700; line-height: 1.4; letter-spacing: var(--track); margin-bottom: 32px; }
+  .block ul { list-style: none; padding: 0; }
+  @media (max-width: 600px) { .block { margin-top: 88px; } .block h2 { margin-bottom: 24px; } }
+  /* 使いどころ:動画の札と同じ QR の四隅の絵を、小さな印として名前に添える。箱には入れない */
+  .uses ul { width: 100%; max-width: 720px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .uses li { display: grid; gap: 10px; justify-items: center; }
+  .uses svg { width: 44px; height: 44px; color: var(--wave); }
+  .uses b { font-size: 15px; font-weight: 700; letter-spacing: var(--track); white-space: nowrap; }
+  @media (max-width: 600px) { .uses ul { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 28px; } }
+  /* 使うほど楽になる:一言とアプリの画面を左右に並べ、2段目は入れ替える。一言は左にそろえ、絵に近づける */
+  .easier ul { width: 100%; max-width: 760px; display: grid; gap: 64px; }
+  .easier li { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+  .easier li b { order: -1; justify-self: end; }
+  .easier li:nth-child(2) b { order: 2; justify-self: start; }
+  .easier b { font-size: 21px; font-weight: 700; line-height: 1.7; letter-spacing: var(--track); text-align: left; }
+  /* スマホの上半分だけを見せる(名簿とウィジェットを大きく)。切れ目は地の色に溶かす */
+  .easier img {
+    width: 300px; height: auto; aspect-ratio: 602 / 660; object-fit: cover; object-position: top; display: block;
+    -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent);
+    mask-image: linear-gradient(to bottom, #000 72%, transparent);
+  }
+  .easier li:nth-child(2) img { justify-self: end; }
+  @media (max-width: 700px) {
+    .easier ul { gap: 48px; }
+    .easier li { grid-template-columns: 1fr; gap: 16px; justify-items: center; }
+    .easier li b, .easier li:nth-child(2) b { order: -1; justify-self: center; text-align: center; font-size: 18px; }
+    .easier li:nth-child(2) img { justify-self: center; }
+    .easier img { width: min(260px, 100%); }
+  }
+  /* よくある質問:入れる前に気になる事だけ。囲まずに、問いと答えを2列に並べる */
+  /* 問いと答えはくっつけ、質問と質問の間は広くとって、4つのまとまりに見せる */
+  /* 列の幅は日本語のページと同じ。左の列の字の終わりが列の端より少し手前に来て、溝(左の字の終わりから右の Q. まで)が真ん中より左に寄るので、
+     その差の半分(字の入る幅 295px と左の一番長い行 約285px の差の半分)だけ右へ動かし、溝を見出しの真下に置く(日本語のページと同じ考え方。英語の文に合わせて測り直した値) */
+  .faq dl { width: 100%; max-width: 760px; grid-template-columns: repeat(2, minmax(0, 20.2em)); justify-content: center; gap: 52px 72px; text-align: left; }
+  @media (min-width: 800px) { .faq dl { translate: 0.32em 0; } }
+  .faq dt { line-height: 1.6; margin-bottom: 4px; }
+  .faq dd { line-height: 1.75; text-wrap: pretty; }
+  /* 問いに Q.、答えに A. の小さな印を添える。折り返した行は印の右にそろえる */
+  .faq dt, .faq dd { position: relative; padding-left: 28px; }
+  .faq dt::before, .faq dd::before { position: absolute; left: 0; font-weight: 700; }
+  .faq dt::before { content: "Q."; color: var(--wave); }
+  .faq dd::before { content: "A."; color: var(--mist); }
+  @media (max-width: 700px) { .faq dl { grid-template-columns: minmax(0, 20.2em); gap: 36px; } }
+  /* Wi-Fi のような語を、ハイフンの所で折り返さない */
+  .nb { white-space: nowrap; }
+  /* 終わり:囲まずに、水面の上にそのまま置く(触れた波が見えるように)。近日公開と、しくみの2つ */
+
+  .closing .icon { width: 80px; height: 80px; border-radius: 18px; margin-bottom: 20px; }
+  .hint { color: var(--mist); font-size: 12px; opacity: 0.7; }
+  /* 問い合わせ先。本文とは分けて、システムフォントの小さな灰色の文字にする */
+  footer {
+    position: relative;
+    padding: 0 16px 104px; /* 右下の応援ボタンと重ならないよう、その上に置く */
+    text-align: center;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 12px;
+    letter-spacing: 0;
+    color: var(--mist);
+  }
+  footer { display: grid; gap: 6px; }
+  footer nav { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+  footer a { color: inherit; text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+  /* 言葉の切り替え。右上に小さく置く。問い合わせ先と同じ、システムフォントの小さな灰色の文字 */
+  .lang {
+    position: absolute; top: 16px; right: 16px; z-index: 1;
+    display: flex; gap: 8px;
+    font-family: system-ui, -apple-system, sans-serif; font-size: 12px; letter-spacing: 0;
+    color: var(--mist);
+  }
+  .lang [aria-hidden] { opacity: 0.5; }
+  .lang [aria-current] { color: var(--indigo); }
+  .lang a { color: inherit; text-decoration: none; padding: 12px 8px; margin: -12px -8px; } /* 押せる所を広げる */
+  .lang a:hover { text-decoration: underline; }
+  /* Buy Me a Coffee の吹き出し。標準は幅260pxで途中で折り返すので、改行した行の長さに合わせる */
+  body > div[style*="max-width: 260px"] { width: max-content !important; max-width: calc(100vw - 120px) !important; }
+  @media (max-width: 600px) {
+    dl { grid-template-columns: 1fr; gap: 20px; width: min(22em, 100%); }
+  }
+  /* 開いたとき・見えてきたときに、文字がふっと浮かび上がる(紹介動画と同じ動き) */
+  .js :is(main > :not(.easier), .easier h2, .easier li) { opacity: 0; translate: 0 18px; transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), translate 0.9s cubic-bezier(0.16, 1, 0.3, 1); transition-delay: var(--delay, 0s); }
+  .js :is(main > :not(.easier), .easier h2, .easier li).shown { opacity: 1; translate: 0 0; }
+  @media (prefers-reduced-motion: reduce) { .js :is(main > :not(.easier), .easier h2, .easier li) { opacity: 1; translate: none; transition: none; } }
+</style>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "810035c0e4ad449bb9a9b8d5ada257c4"}'></script><!-- End Cloudflare Web Analytics -->
+</head>
+<body>
+  <script>document.body.classList.add("js")</script>
+  <canvas id="water" aria-hidden="true"></canvas>
+  <nav class="lang" aria-label="Language"><a href="../" lang="ja" hreflang="ja">日本語</a><span aria-hidden="true">/</span><span aria-current="true">English</span></nav>
+  <main>
+    <img class="icon" src="../icon.png" alt="Hamon">
+    <h1>One scan.<br>Everyone gets <span class="nb">the link.</span></h1>
+    <video class="promo" src="promo.mp4" poster="promo-poster.jpg" muted loop playsinline preload="metadata" aria-label="Hamon promo video. A link scanned by one person reaches friends nearby, like a ripple."></video>
+    <section class="block uses">
+      <h2>For QR codes like these</h2>
+      <ul>
+        <li><svg viewBox="0 0 208 208" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M52 16H16v36M156 16h36v36M16 156v36h36M192 156v36h-36"/><rect x="57" y="48" width="94" height="112" rx="9"/><path d="M78 76h52M78 104h52M78 132h33"/></svg><b>Restaurant orders</b></li>
+        <li><svg viewBox="0 0 208 208" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M52 16H16v36M156 16h36v36M16 156v36h36M192 156v36h-36"/><rect x="53" y="57" width="28" height="28" rx="4"/><path d="m58 69 7 8 13-17M100 71h53M100 115h53"/><rect x="53" y="101" width="28" height="28" rx="4"/></svg><b>Surveys</b></li>
+        <li><svg viewBox="0 0 208 208" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M52 16H16v36M156 16h36v36M16 156v36h36M192 156v36h-36"/><path d="M58 47h61l32 32v82H58zM119 47v32h32M78 104h52M78 130h40"/></svg><b>Slides and handouts</b></li>
+        <li><svg viewBox="0 0 208 208" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M52 16H16v36M156 16h36v36M16 156v36h36M192 156v36h-36"/><circle cx="94" cy="78" r="24"/><path d="M49 155v-12c0-43 90-43 90 0v12M156 90v38M137 109h38"/></svg><b>Exchanging contacts</b></li>
+      </ul>
+    </section>
+    <section class="block easier">
+      <h2>Easier every time</h2>
+      <ul>
+        <li><img src="../shots/auto-join-en.png" alt="The app after automatically joining a friend’s room" width="602" height="1139" loading="lazy"><b>Join a friend’s room once.<br>After that, it’s automatic.</b></li>
+        <li><img src="../shots/widget-en.png" alt="Home Screen widget showing recent links" width="602" height="1139" loading="lazy"><b>Just tap the widget<br>to open a link.</b></li>
+      </ul>
+    </section>
+    <section class="block faq">
+      <h2>Frequently asked questions</h2>
+      <dl>
+        <div><dt>Does it work on Android?</dt><dd>Hamon is currently available only on iPhone.</dd></div>
+        <div><dt>Do I need an account?</dt><dd>No account needed. Just choose the name you want to show in the app.</dd></div>
+        <div><dt>How close do we need to be?</dt><dd>It works when you’re in the same restaurant or room. Being on the same <span class="nb">Wi-Fi</span> makes it easier to find each other.</dd></div>
+        <div><dt>Does it cost anything?</dt><dd>All features are free to use.</dd></div>
+      </dl>
+    </section>
+    <section class="block closing">
+      <img class="icon" src="../icon.png" alt="" width="104" height="104">
+      <h2>Coming soon to iPhone</h2>
+      <dl>
+        <div><dt>Works without Wi-Fi</dt><dd>Nearby phones connect directly to each other.</dd></div>
+      </dl>
+    </section>
+    <p class="hint">Try touching the water</p>
+  </main>
+  <footer>
+    <nav><a href="support.html">Support</a><a href="privacy.html">Privacy Policy</a><a href="mailto:support@toasha.me">Contact</a></nav>
+    <span>© 2026 Toasha</span>
+  </footer>
+  <script>
+  // Buy Me a Coffee の応援ボタン。アプリから開いた時(?from=app)は出さない(アプリの中の応援はアプリ内課金だけにするため)
+  if (new URLSearchParams(location.search).get("from") !== "app") {
+    const bmc = document.createElement("script");
+    Object.assign(bmc.dataset, {
+      name: "BMC-Widget", cfasync: "false", id: "toasha", description: "Support me on Buy me a coffee!",
+      message: "Thanks for using Hamon!\nYour support means a lot.", color: "#FF813F",
+      position: "Right", x_margin: "18", y_margin: "18",
+    });
+    bmc.src = "https://cdnjs.buymeacoffee.com/1.0.0/widget.prod.min.js";
+    // このボタンは、ページを読み終えた合図(DOMContentLoaded)で出る。後から足すと合図を逃すので、読み込めたら送り直す
+    bmc.onload = () => window.dispatchEvent(new Event("DOMContentLoaded"));
+    document.body.appendChild(bmc);
+  }
+  </script>
+<script type="module">
+// 水面:アプリと同じ見た目(water.js)。LP では、いつもの輪は出さず、開いた時の一滴と触れた所の滴だけ
+import { startWater } from "../water.js";
+const { drop } = startWater(document.getElementById("water"), {
+  ambient: false, pulse: false, thin: 0.55, calm: 0.6,
+  // 明るい設定は今の地の色(#eef6ff)のまま。暗い設定はアプリと同じ、黒に上から青がにじむ地
+  floor: { light: [0.067, 0.067], dark: [0.18, 0.04] },
+});
+// 開いたときに一度だけ、真ん中に一滴
+setTimeout(() => drop(innerWidth / 2, innerHeight * 0.38, 1.2), 500);
+</script>
+<script>
+(() => {
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  // 紹介の動画は、動きを減らす設定でなければ自動で流す
+  const promo = document.querySelector(".promo");
+  if (promo && !reduceMotion.matches) { promo.autoplay = true; promo.play().catch(() => {}); }
+  // 文字の浮かび上がり:最初に見えているものは上から順に、あとは見えてきたときに
+  // 使うほど楽になるの2つは、それぞれ見えてきたときに1つずつ
+  const items = [...document.querySelectorAll("main > :not(.easier), .easier h2, .easier li")];
+  const show = el => el.classList.add("shown");
+  if (!("IntersectionObserver" in window)) items.forEach(show);
+  else {
+    let order = 0;
+    const io = new IntersectionObserver(entries => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        e.target.style.setProperty("--delay", `${Math.min(order++, 4) * 0.12}s`);
+        show(e.target); io.unobserve(e.target);
+      }
+      order = 0;
+    }, { rootMargin: "0px 0px -8% 0px" });
+    items.forEach(el => io.observe(el));
+  }
+})();
+</script>
+<script>
+// アプリから開いた印(?from=app)を、サイトの中の移動でも引き継ぐ(外部の投げ銭ボタンを出さないため)
+if (new URLSearchParams(location.search).get("from") === "app") {
+  for (const a of document.querySelectorAll("a[href]")) {
+    const href = a.getAttribute("href");
+    if (/^(\.\.?\/|en\/|[\w-]+\.html)/.test(href)) a.setAttribute("href", href + (href.includes("?") ? "&" : "?") + "from=app");
+  }
+}
+</script>
+</body>
+</html>

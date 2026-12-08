@@ -8,6 +8,9 @@
 <title>サポート - Hamon</title>
 <meta name="description" content="Hamon の使い方と、よくある質問">
 <link rel="icon" href="icon.png">
+<link rel="alternate" hreflang="ja" href="https://hamon.toasha.me/support.html">
+<link rel="alternate" hreflang="en" href="https://hamon.toasha.me/en/support.html">
+<link rel="alternate" hreflang="x-default" href="https://hamon.toasha.me/support.html">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;700&display=swap" rel="stylesheet">
@@ -16,6 +19,7 @@
 </head>
 <body>
 <main>
+  <nav class="lang" aria-label="言語"><span lang="ja" aria-current="true">日本語</span><span aria-hidden="true">/</span><a href="en/support.html" lang="en" hreflang="en">English</a></nav>
   <a class="back" href="./"><img src="icon.png" alt="">Hamon</a>
   <h1>サポート</h1>
 
@@ -71,7 +75,7 @@
 if (new URLSearchParams(location.search).get("from") === "app") {
   for (const a of document.querySelectorAll("a[href]")) {
     const href = a.getAttribute("href");
-    if (/^(\.\/|[\w-]+\.html)/.test(href)) a.setAttribute("href", href + (href.includes("?") ? "&" : "?") + "from=app");
+    if (/^(\.\.?\/|en\/|[\w-]+\.html)/.test(href)) a.setAttribute("href", href + (href.includes("?") ? "&" : "?") + "from=app");
   }
 }
 </script>

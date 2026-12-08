@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#eef6ff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#02182e" media="(prefers-color-scheme: dark)">
+<title>Support - Hamon</title>
+<meta name="description" content="How Hamon works, and answers to frequently asked questions.">
+<link rel="icon" href="../icon.png">
+<link rel="alternate" hreflang="ja" href="https://hamon.toasha.me/support.html">
+<link rel="alternate" hreflang="en" href="https://hamon.toasha.me/en/support.html">
+<link rel="alternate" hreflang="x-default" href="https://hamon.toasha.me/support.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../doc.css">
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "810035c0e4ad449bb9a9b8d5ada257c4"}'></script><!-- End Cloudflare Web Analytics -->
+</head>
+<body>
+<!-- 日本語の support.html の英語版。画面の名前やボタンの名前は、アプリの英語の表示(Localizable.xcstrings)にそろえる -->
+<main>
+  <nav class="lang" aria-label="Language"><a href="../support.html" lang="ja" hreflang="ja">日本語</a><span aria-hidden="true">/</span><span aria-current="true">English</span></nav>
+  <a class="back" href="./"><img src="../icon.png" alt="">Hamon</a>
+  <h1>Support</h1>
+
+  <h2>How it works</h2>
+  <ol class="card">
+    <li>One person taps “Create Room” to get a password.</li>
+    <li>Everyone else taps “Join Room” and enters the password.</li>
+    <li>Anyone can tap “Scan QR Code” to send a link to the room.</li>
+  </ol>
+
+  <h2>Frequently asked questions</h2>
+  <dl>
+    <div>
+      <dt>Can’t find the room</dt>
+      <dd>On your iPhone, go to Settings &gt; Apps &gt; Hamon and check that Local Network is on. Rooms can only be found by people nearby. Being on the same <span class="nb">Wi-Fi</span> makes them easier to find.</dd>
+    </div>
+    <div>
+      <dt>Can’t scan QR codes</dt>
+      <dd>On your iPhone, go to Settings &gt; Apps &gt; Hamon and check that Camera is on.</dd>
+    </div>
+    <div>
+      <dt>Where can I see received links?</dt>
+      <dd>In the History tab. Links disappear automatically 12 hours after they arrive. You can save the ones you want to keep. If you unsave a link, it stays for 12 more hours.</dd>
+    </div>
+    <div>
+      <dt>What’s the difference between Trusted People and Auto-Join Owners?</dt>
+      <dd>Trusted People can join your rooms without a password. Auto-Join Owners are people whose rooms you join automatically when they open one nearby. To join automatically, Auto-Join Rooms must be on in Settings, and the owner must also trust you.</dd>
+    </div>
+    <div>
+      <dt>How do I remove a trusted person?</dt>
+      <dd>In the app, go to Settings &gt; Trusted People and tap Remove next to the person.</dd>
+    </div>
+    <div>
+      <dt>What changes if I support?</dt>
+      <dd>The features stay the same. If you choose Become a Supporter, your name appears in gold in rooms. You can turn this off with Show as Supporter in Settings.</dd>
+    </div>
+    <div>
+      <dt>How do I restore Supporter on a new iPhone?</dt>
+      <dd>With the same Apple Account, go to Settings &gt; Support the Developer in the app and tap Restore Purchases.</dd>
+    </div>
+  </dl>
+
+  <h2>Contact</h2>
+  <p>If a problem isn’t solved or you’ve noticed something, write to me here. I make Hamon on my own, so a reply may take a few days.</p>
+  <p><a href="mailto:support@toasha.me?subject=Hamon%20Support&amp;body=iPhone%20model%3A%0AiOS%20version%3A%0AHamon%20version%3A%0A%0ADetails%3A%0A">support@toasha.me</a></p>
+</main>
+<footer>
+  <nav><a href="./">Home</a><a href="privacy.html">Privacy Policy</a><a href="mailto:support@toasha.me">Contact</a></nav>
+  <span>© 2026 Toasha</span>
+</footer>
+<script>
+// アプリから開いた印(?from=app)を、サイトの中の移動でも引き継ぐ(外部の投げ銭ボタンを出さないため)
+if (new URLSearchParams(location.search).get("from") === "app") {
+  for (const a of document.querySelectorAll("a[href]")) {
+    const href = a.getAttribute("href");
+    if (/^(\.\.?\/|en\/|[\w-]+\.html)/.test(href)) a.setAttribute("href", href + (href.includes("?") ? "&" : "?") + "from=app");
+  }
+}
+</script>
+</body>
+</html>
