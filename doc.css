@@ -47,7 +47,7 @@ main { position: relative; width: min(40em, 100%); margin: 0 auto; padding: 48px
 .lang a { color: inherit; text-decoration: none; padding: 12px 8px; margin: -12px -8px; } /* 押せる所を広げる */
 .lang a:hover { text-decoration: underline; }
 .back { display: inline-flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; font-size: 14px; }
-.back img { width: 32px; height: 32px; border-radius: 8px; }
+.back img { width: 32px; height: 32px; }
 h1 { font-family: "Hanazome", "Zen Maru Gothic", sans-serif; font-weight: 700; font-size: clamp(26px, 6vw, 36px); line-height: 1.4; margin: 28px 0 8px; letter-spacing: -0.04em; }
 /* 英語のページ(/en/)の題は、本文と同じ丸ゴシックにする。はなぞめの英字は幅がそろった手書きで、’ や “ ” が全角になるため(はなぞめは読み込まれない) */
 html:lang(en) h1 { font-family: "Zen Maru Gothic", system-ui, sans-serif; letter-spacing: 0; }

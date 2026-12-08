@@ -9,9 +9,9 @@
 <meta name="description" content="QRコードを1人が読むだけで、近くにいる仲間のiPhoneにリンクが届くアプリ。お店の注文や連絡先の交換をもっと楽に、簡単にすることができます。">
 <meta property="og:title" content="Hamon">
 <meta property="og:description" content="波紋のように、みんなに届ける">
-<meta property="og:image" content="https://hamon.toasha.me/icon.png">
+<meta property="og:image" content="https://hamon.toasha.me/og-image.png">
 <link rel="icon" href="icon.png">
-<link rel="apple-touch-icon" href="icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="alternate" hreflang="ja" href="https://hamon.toasha.me/">
 <link rel="alternate" hreflang="en" href="https://hamon.toasha.me/en/">
 <link rel="alternate" hreflang="x-default" href="https://hamon.toasha.me/">
@@ -76,7 +76,7 @@
   }
   /* 中の要素が画面の幅を超えて広がらないようにする(スマホで右が切れないように) */
   main > * { max-width: 100%; }
-  .icon { width: 104px; height: 104px; border-radius: 23px; box-shadow: 0 14px 44px rgba(26, 128, 255, 0.22); }
+  .icon { width: 104px; height: 104px; filter: drop-shadow(0 14px 22px rgba(26, 128, 255, 0.22)); }
   h1 {
     font-weight: 700;
     font-size: clamp(30px, 7vw, 46px);
@@ -143,7 +143,7 @@
   @media (max-width: 700px) { .faq dl { grid-template-columns: minmax(0, 20.2em); gap: 36px; } }
   /* 終わり:囲まずに、水面の上にそのまま置く(触れた波が見えるように)。近日公開と、しくみの2つ */
 
-  .closing .icon { width: 80px; height: 80px; border-radius: 18px; margin-bottom: 20px; }
+  .closing .icon { width: 80px; height: 80px; margin-bottom: 20px; }
   .hint { color: var(--mist); font-size: 12px; opacity: 0.7; }
   /* 問い合わせ先。本文とは分けて、システムフォントの小さな灰色の文字にする */
   footer {
