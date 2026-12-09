@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#eef6ff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#02182e" media="(prefers-color-scheme: dark)">
+<meta name="robots" content="noindex">
+<!-- 英語のアプリが作る招待リンク(/en/join?code=)。チャットのアプリがリンクの下に出す札だけ英語にする。ページの中は ../join.html と同じで、見る人のブラウザの言語で出し分ける -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Hamon">
+<meta property="og:title" content="Hamon">
+<meta property="og:description" content="Tap to open the room">
+<meta property="og:image" content="https://hamon.toasha.me/og-image.png">
+<meta name="twitter:card" content="summary">
+<title>Hamon</title>
+<!-- 画像・water.js・リンクは ../join.html と同じ所を指す -->
+<base href="../">
+<link rel="icon" href="icon.png">
+<!--
+  部屋のリンク(https://hamon.toasha.me/join?code=パスワード)の中継。
+  Hamon が入っていれば、ふつうは iPhone がこのページを開かずに Hamon を開く(.well-known/apple-app-site-association)。
+  LINE などのアプリの中のブラウザではそれが働かない事があるので、ここから Hamon 専用のリンク(hamon://join)で開き直す。
+  開けなかった時は、押して開くボタンを出す(アプリの中のブラウザは、押さないと別のアプリを開かせない事が多い)。
+-->
+<style>
+  :root {
+    --ink: #1d3045;
+    --mist: #54657a;
+    --wave: #1a80ff;
+    --bg-edge: #eef6ff;
+    --glass-top: rgba(255, 255, 255, 0.55);
+    --glass-bottom: rgba(255, 255, 255, 0.22);
+    --glass-edge: rgba(255, 255, 255, 0.9);
+    --shadow: rgba(10, 58, 148, 0.10);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ink: #e0ebf5;
+      --mist: #959fab;
+      --wave: #0a84ff;
+      --bg-edge: #02182e;
+      --glass-top: rgba(255, 255, 255, 0.16);
+      --glass-bottom: rgba(255, 255, 255, 0.06);
+      --glass-edge: rgba(255, 255, 255, 0.18);
+      --shadow: rgba(0, 0, 0, 0.30);
+    }
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { height: 100%; }
+  body {
+    min-height: 100%; display: grid; place-items: center; color: var(--ink);
+    font-family: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", system-ui, sans-serif;
+    letter-spacing: -0.01em; -webkit-font-smoothing: antialiased;
+    background: var(--bg-edge);
+  }
+  .stage { display: grid; justify-items: center; gap: 22px; padding: 24px; text-align: center; width: min(360px, 100%); }
+  /* 水面。アプリの HamonWater.metal と同じ計算で、アイコンの所から静かな輪が広がる */
+  #water { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: -1; }
+  .icon { width: 76px; height: 76px; filter: drop-shadow(0 10px 14px rgba(10, 58, 148, 0.18)); position: relative; }
+  .status { font-size: 15px; font-weight: 600; line-height: 1.7; word-break: auto-phrase; text-wrap: pretty; }
+  .settled .status { color: var(--mist); font-weight: 500; font-size: 14px; }
+  .later { display: grid; justify-items: center; gap: 18px; opacity: 0; translate: 0 8px; transition: opacity .5s, translate .5s cubic-bezier(.16, 1, .3, 1); }
+  /* 出る前から場所をとっておき、ボタンが出てもアイコン(波紋の中心)が動かないようにする */
+  .later[hidden] { display: grid; visibility: hidden; }
+  .settled .later { opacity: 1; translate: 0 0; }
+  /* アプリのホームのボタンと同じ、軽いガラス */
+  .open {
+    display: flex; align-items: center; gap: 10px; padding: 15px 30px; border-radius: 999px;
+    text-decoration: none; color: var(--ink); font-weight: 700; font-size: 16px;
+    background: linear-gradient(180deg, var(--glass-top), var(--glass-bottom));
+    -webkit-backdrop-filter: blur(3px) saturate(1.4); backdrop-filter: blur(3px) saturate(1.4);
+    border: 1px solid var(--glass-edge);
+    box-shadow: 0 10px 26px var(--shadow), inset 0 1px 0 var(--glass-edge);
+    transition: scale .15s;
+  }
+  .open:active { scale: 0.97; }
+  .open img { width: 22px; height: 22px; }
+  .install { font-size: 12px; color: var(--mist); word-break: auto-phrase; }
+  .install a { color: var(--wave); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  .open[hidden] { display: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .later { transition: none; translate: none; }
+  }
+</style>
+</head>
+<body>
+  <canvas id="water" aria-hidden="true"></canvas>
+  <main class="stage">
+    <img class="icon" id="icon" src="icon.png" alt="Hamon" width="76" height="76">
+    <p class="status" id="status" role="status">Hamon を開いています</p>
+    <div class="later" id="later" hidden>
+      <a class="open" id="open" href="hamon://"><img src="icon.png" alt=""><span id="open-label">Hamon を開く</span></a>
+      <p class="install" id="install">Hamonをまだインストールしていない場合は<a href="./">こちら</a></p>
+    </div>
+  </main>
+<script>
+(() => {
+  // リンクの ?code= のパスワード(8文字、パスワードに使う字だけ)。合わなければ、部屋を指さずに Hamon だけ開く
+  const code = (new URLSearchParams(location.search).get("code") || "").toUpperCase();
+  const appURL = /^[A-HJ-KM-NP-Z2-9]{8}$/.test(code) ? `hamon://join?code=${code}` : "hamon://";
+  const status = document.getElementById("status");
+  const later = document.getElementById("later");
+  const open = document.getElementById("open");
+  open.href = appURL;
+  // 言葉:ブラウザの言語に日本語が入っていなければ、英語で出す。日本語が入っていれば、今までどおり日本語
+  // (リンクの下に出る札の文は、アプリの言語で join.html と en/join.html に分けている)
+  const langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "ja"];
+  const en = !langs.some(l => /^ja\b/i.test(l));
+  if (en) {
+    document.documentElement.lang = "en";
+    status.textContent = "Opening Hamon";
+    document.getElementById("open-label").textContent = "Open Hamon";
+    document.getElementById("install").innerHTML = 'Don’t have Hamon yet? <a href="en/">Learn more</a>';
+  }
+  const ua = navigator.userAgent;
+  const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  // LINE などのアプリの中のブラウザ。ここでは https のリンクから Hamon に移れない事があるので、自動で開き直す
+  // Safari では、Hamon が入っていればこのページを通らずに開くので、ここに来たら自動では移らない
+  // (入っていない時に自動で移ると「アドレスが無効」の警告が出るため)
+  const inApp = /\bLine\/|FBAN|FBAV|Instagram|Twitter/i.test(ua);
+
+  // 文を出し分けてボタンを出す。failed の時だけ、開けなかった事を伝える
+  let settled = false;
+  const settle = failed => {
+    if (settled) return;
+    settled = true;
+    if (failed) status.innerHTML = en ? "Couldn’t open Hamon.<br>Tap the button below to try again." : "Hamonを起動できませんでした。<br>下のボタンを押して再度試してみてください";
+    else status.hidden = true;
+    later.hidden = false;
+    requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add("settled")));
+  };
+
+  // iPhone 以外では Hamon を開けないので、ボタンは出さず、入れ方の案内だけにする
+  if (!isIOS) { open.hidden = true; settle(false); return; }
+  if (!inApp) { settle(false); return; }
+
+  // Hamon に移れたら、このページは裏に回る。戻ってきた時は、開けなかった文を消して、もう一度開けるボタンだけ残す
+  let left = false;
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) { left = true; return; }
+    if (!left) return;
+    settle(false);
+    status.hidden = true;
+  });
+  setTimeout(() => { if (!document.hidden && !left) settle(true); }, 1500);
+  location.href = appURL;
+})();
+</script>
+<script type="module">
+// 水面:アプリと同じ見た目(water.js)。アイコンの所から、細く控えめな輪が広がる(ユーザーが見比べて決めた 2026-12-06)
+import { startWater } from "./water.js";
+const icon = document.getElementById("icon");
+startWater(document.getElementById("water"), {
+  center: () => { const r = icon.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; },
+  thin: 0.55, calm: 0.6,
+});
+</script>
+</body>
+</html>

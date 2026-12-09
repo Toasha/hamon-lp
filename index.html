@@ -9,9 +9,12 @@
 <meta name="description" content="QRコードを1人が読むだけで、近くにいる仲間のiPhoneにリンクが届くアプリ。お店の注文や連絡先の交換をもっと楽に、簡単にすることができます。">
 <meta property="og:title" content="Hamon">
 <meta property="og:description" content="波紋のように、みんなに届ける">
-<meta property="og:image" content="https://hamon.toasha.me/icon.png">
+<meta property="og:image" content="https://hamon.toasha.me/og-image.png">
 <link rel="icon" href="icon.png">
-<link rel="apple-touch-icon" href="icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="alternate" hreflang="ja" href="https://hamon.toasha.me/">
+<link rel="alternate" hreflang="en" href="https://hamon.toasha.me/en/">
+<link rel="alternate" hreflang="x-default" href="https://hamon.toasha.me/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
@@ -73,7 +76,7 @@
   }
   /* 中の要素が画面の幅を超えて広がらないようにする(スマホで右が切れないように) */
   main > * { max-width: 100%; }
-  .icon { width: 104px; height: 104px; border-radius: 23px; box-shadow: 0 14px 44px rgba(26, 128, 255, 0.22); }
+  .icon { width: 104px; height: 104px; filter: drop-shadow(0 14px 22px rgba(26, 128, 255, 0.22)); }
   h1 {
     font-weight: 700;
     font-size: clamp(30px, 7vw, 46px);
@@ -140,7 +143,7 @@
   @media (max-width: 700px) { .faq dl { grid-template-columns: minmax(0, 20.2em); gap: 36px; } }
   /* 終わり:囲まずに、水面の上にそのまま置く(触れた波が見えるように)。近日公開と、しくみの2つ */
 
-  .closing .icon { width: 80px; height: 80px; border-radius: 18px; margin-bottom: 20px; }
+  .closing .icon { width: 80px; height: 80px; margin-bottom: 20px; }
   .hint { color: var(--mist); font-size: 12px; opacity: 0.7; }
   /* 問い合わせ先。本文とは分けて、システムフォントの小さな灰色の文字にする */
   footer {
@@ -156,6 +159,17 @@
   footer nav { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
   footer a { color: inherit; text-decoration: none; }
   footer a:hover { text-decoration: underline; }
+  /* 言葉の切り替え。右上に小さく置く。問い合わせ先と同じ、システムフォントの小さな灰色の文字 */
+  .lang {
+    position: absolute; top: 16px; right: 16px; z-index: 1;
+    display: flex; gap: 8px;
+    font-family: system-ui, -apple-system, sans-serif; font-size: 12px; letter-spacing: 0;
+    color: var(--mist);
+  }
+  .lang [aria-hidden] { opacity: 0.5; }
+  .lang [aria-current] { color: var(--indigo); }
+  .lang a { color: inherit; text-decoration: none; padding: 12px 8px; margin: -12px -8px; } /* 押せる所を広げる */
+  .lang a:hover { text-decoration: underline; }
   /* Buy Me a Coffee の吹き出し。標準は幅260pxで途中で折り返すので、改行した行の長さに合わせる */
   body > div[style*="max-width: 260px"] { width: max-content !important; max-width: calc(100vw - 120px) !important; }
   @media (max-width: 600px) {
@@ -171,6 +185,7 @@
 <body>
   <script>document.body.classList.add("js")</script>
   <canvas id="water" aria-hidden="true"></canvas>
+  <nav class="lang" aria-label="言語"><span lang="ja" aria-current="true">日本語</span><span aria-hidden="true">/</span><a href="en/" lang="en" hreflang="en">English</a></nav>
   <main>
     <img class="icon" src="icon.png" alt="Hamon">
     <h1>波紋のように<br>みんなに届ける</h1>
@@ -269,7 +284,7 @@ setTimeout(() => drop(innerWidth / 2, innerHeight * 0.38, 1.2), 500);
 if (new URLSearchParams(location.search).get("from") === "app") {
   for (const a of document.querySelectorAll("a[href]")) {
     const href = a.getAttribute("href");
-    if (/^(\.\/|[\w-]+\.html)/.test(href)) a.setAttribute("href", href + (href.includes("?") ? "&" : "?") + "from=app");
+    if (/^(\.\.?\/|en\/|[\w-]+\.html)/.test(href)) a.setAttribute("href", href + (href.includes("?") ? "&" : "?") + "from=app");
   }
 }
 </script>
