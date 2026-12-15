@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#eef6ff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#02182e" media="(prefers-color-scheme: dark)">
+<title>What Hamon can do</title>
+<meta name="description" content="See every Hamon feature in action.">
+<meta property="og:title" content="What Hamon can do">
+<meta property="og:image" content="https://hamon.toasha.me/og-image.png">
+<link rel="icon" href="../icon.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="alternate" hreflang="ja" href="https://hamon.toasha.me/features.html">
+<link rel="alternate" hreflang="en" href="https://hamon.toasha.me/en/features.html">
+<link rel="alternate" hreflang="x-default" href="https://hamon.toasha.me/features.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="preload" href="../fonts/HanazomeFont.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+
+  /* はなぞめフォント(Asterism / さつやこ https://www.asterism-m.com/font/)
+     太さは1種類だけ。太字でもにじんだ偽の太字にしないよう、どの太さにもこの1つを使う
+     読み込むまでは Zen Maru Gothic で出す */
+  @font-face {
+    font-family: "Hanazome";
+    src: url("../fonts/HanazomeFont.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+  }
+  :root {
+    --water: #eef6ff;
+    --shallows: #d3e8ff;
+    --indigo: #1d3045;
+    --mist: #54657a;
+    --wave: #1a80ff;
+    /* はなぞめは仮名の間が広めなので、少し詰めてまとまりを出す */
+    --track: -0.04em;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      /* アプリの暗い設定に合わせる。地は黒に上から青がにじむ(水面が描く)。文字は HamonInk の白みの青、添え文はその 6 割 */
+      --water: #02182e;
+      --shallows: #0b2238;
+      --indigo: #e0ebf5;
+      --mist: #959fab;
+      --wave: #0a84ff;
+    }
+  }
+  /* すべての機能のページとの行き来を、ページを切り替えずにふわっとつなぐ */
+  @view-transition { navigation: auto; }
+  * { box-sizing: border-box; margin: 0; }
+  /* 背景は1色だけにする。グラデーションだと、上下に引っぱったときに端の色がずれて見える */
+  html, body { background: var(--water); }
+  body {
+    min-height: 100vh;
+    color: var(--indigo);
+    font-family: "Hanazome", "Zen Maru Gothic", "Hiragino Maru Gothic ProN", system-ui, sans-serif;
+    font-weight: 400;
+    letter-spacing: var(--track);
+    overflow-x: hidden;
+  }
+  /* 触れる水面。タップしたところに一滴落ちる */
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  main {
+    position: relative;
+    min-height: 100vh;
+    display: grid;
+    /* 列の幅を画面の幅に収める。決めないと、一番長い行に合わせて広がってはみ出す */
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    justify-items: center;
+    gap: 32px;
+    padding: 64px 16px;
+    text-align: center;
+    pointer-events: none; /* 水面に触れられるよう、文字の上でもタップを通す */
+  }
+  /* 中の要素が画面の幅を超えて広がらないようにする(スマホで右が切れないように) */
+  main > * { max-width: 100%; }
+  .icon { width: 104px; height: 104px; filter: drop-shadow(0 14px 22px rgba(26, 128, 255, 0.22)); }
+  h1 {
+    font-weight: 700;
+    font-size: clamp(30px, 7vw, 46px);
+    line-height: 1.4;
+    letter-spacing: var(--track);
+  }
+  dl {
+    display: grid;
+    max-width: 560px;
+  }
+  dt { font-weight: 700; font-size: 16px; letter-spacing: var(--track); margin-bottom: 8px; }
+  dd { color: var(--mist); font-size: 14px; line-height: 1.85; text-wrap: balance; word-break: auto-phrase; }
+  /* 紹介の動画。音なしでくり返す */
+  .promo {
+    width: min(860px, 100%); aspect-ratio: 16 / 9; height: auto;
+    border-radius: 24px; display: block;
+    box-shadow: 0 16px 48px rgba(10, 58, 148, 0.10);
+    background: var(--water);
+  }
+  main { align-content: start; gap: 0; padding-top: 72px; }
+  /* トップへ戻る。左上にアイコンと名前を小さく置く */
+  .back {
+    position: absolute; top: 16px; left: 16px; z-index: 1;
+    display: flex; align-items: center; gap: 8px; padding: 6px 8px;
+    color: var(--indigo); text-decoration: none; font-weight: 700; font-size: 16px;
+  }
+  .back img { width: 28px; height: 28px; }
+  .back:hover { text-decoration: underline; }
+  h1 { font-size: clamp(28px, 6vw, 40px); margin-top: 24px; }
+  /* まとまりごとに見出しを置き、機能は画面の動画と一言を縦に並べた札にする。札は囲まず、地の上に置く */
+  .group { width: min(1080px, 100%); margin-top: 112px; display: grid; justify-items: center; }
+  .group h2 { font-size: clamp(20px, 3vw, 24px); font-weight: 700; letter-spacing: var(--track); margin-bottom: 40px; color: var(--wave); }
+  /* 並びは、まとまりの数に合わせて割り切れる形にする(3つは横に3、4つは2×2)。端数の1つが取り残されて重心がずれないように */
+  .group ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(var(--cols, 3), auto); justify-content: center; align-items: start; gap: 64px 56px; }
+  .group ul:has(> li:nth-child(4)) { --cols: 2; }
+  .group ul:not(:has(> li:nth-child(2))) { --cols: 1; }
+  .group li { display: grid; justify-items: center; gap: 10px; width: 300px; }
+  .group li:has(.two) { width: 340px; }
+  .group b { margin-top: 20px; font-size: 18px; font-weight: 700; letter-spacing: var(--track); }
+  .group p { color: var(--mist); font-size: 14px; line-height: 1.85; }
+  /* 画面の動画に、紹介動画のスマホと同じ調子の枠(黒いベゼル、チタンの細い縁、青みの影)を付ける
+     枠は画面の幅の約 2.9%、角は iPhone の画面と同じ丸み(幅の約 13.7%)に枠の太さを足す。2台の時は並べて同時に流す */
+  .phones { display: flex; gap: 16px; margin: 0; }
+  .phones video {
+    --bezel: calc(var(--phone, 200px) * 0.029);
+    width: var(--phone, 200px); aspect-ratio: 1206 / 2622; height: auto; display: block; object-fit: cover; box-sizing: content-box;
+    border: var(--bezel) solid #08090b;
+    border-radius: calc(var(--phone, 200px) * 0.137 + var(--bezel));
+    background: #08090b;
+    box-shadow: 0 0 0 1.5px #53514e, 0 24px 56px rgba(10, 58, 148, 0.14);
+  }
+  .phones { --phone: 190px; }
+  .phones.two { --phone: 160px; }
+  /* iPhone Duo は横長の1本。地の色まで描いてあるので、角丸と影は付けない(明るい・暗いで動画を替える) */
+  .group li.wide { width: 380px; }
+  .phones.duo video { width: 380px; aspect-ratio: 1360 / 1020; border: 0; border-radius: 0; box-shadow: none; background: none; }
+  /* 終わり:動画のない約束を2つ。トップの終わりと同じく、囲まずに置く */
+  .promise { margin-top: 128px; display: grid; gap: 28px; max-width: 560px; }
+  .promise dt { font-size: 18px; }
+  .home {
+    margin-top: 72px; padding: 14px 32px; border-radius: 999px;
+    border: 1.5px solid var(--wave); color: var(--wave);
+    font-size: 16px; font-weight: 700; letter-spacing: var(--track); text-decoration: none;
+    pointer-events: auto; transition: background 0.2s, color 0.2s;
+  }
+  .home:hover { background: var(--wave); color: var(--water); }
+  @media (max-width: 700px) {
+    .group { margin-top: 88px; }
+    .group ul { --cols: 1 !important; gap: 56px; }
+    .phones { --phone: min(200px, 52vw); }
+    .phones.two { --phone: min(150px, 42vw); gap: 12px; }
+    .group li.wide, .phones.duo video { width: min(380px, 92vw); }
+  }
+  /* 問い合わせ先。本文とは分けて、システムフォントの小さな灰色の文字にする */
+  footer {
+    position: relative;
+    padding: 0 16px 104px; /* 右下の応援ボタンと重ならないよう、その上に置く */
+    text-align: center;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 12px;
+    letter-spacing: 0;
+    color: var(--mist);
+  }
+  footer { display: grid; gap: 6px; }
+  footer nav { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+  footer a { color: inherit; text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+  /* 言葉の切り替え。右上に小さく置く。問い合わせ先と同じ、システムフォントの小さな灰色の文字 */
+  .lang {
+    position: absolute; top: 16px; right: 16px; z-index: 1;
+    display: flex; gap: 8px;
+    font-family: system-ui, -apple-system, sans-serif; font-size: 12px; letter-spacing: 0;
+    color: var(--mist);
+  }
+  .lang [aria-hidden] { opacity: 0.5; }
+  .lang [aria-current] { color: var(--indigo); }
+  .lang a { color: inherit; text-decoration: none; padding: 12px 8px; margin: -12px -8px; } /* 押せる所を広げる */
+  .lang a:hover { text-decoration: underline; }
+  .lang {
+    position: absolute; top: 16px; right: 16px; z-index: 1;
+    display: flex; gap: 8px;
+    font-family: system-ui, -apple-system, sans-serif; font-size: 12px; letter-spacing: 0;
+    color: var(--mist);
+  }
+  .lang [aria-hidden] { opacity: 0.5; }
+  .lang [aria-current] { color: var(--indigo); }
+  .lang a { color: inherit; text-decoration: none; padding: 12px 8px; margin: -12px -8px; }
+  .lang a:hover { text-decoration: underline; }
+  footer { padding-bottom: 48px; }
+</style>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "810035c0e4ad449bb9a9b8d5ada257c4"}'></script><!-- End Cloudflare Web Analytics -->
+</head>
+<body>
+  <canvas id="water" aria-hidden="true"></canvas>
+  <a class="back" href="./"><img src="../icon.png" alt="">Hamon</a>
+  <nav class="lang" aria-label="Language"><a href="../features.html" lang="ja" hreflang="ja">日本語</a><span aria-hidden="true">/</span><span aria-current="true">English</span></nav>
+  <main>
+    <h1>What Hamon can do</h1>
+    <section class="group">
+      <h2>Get together</h2>
+      <ul>
+        <li><figure class="phones two" aria-label="Creating a room while another iPhone joins with the password"><video data-clip="../clips/en/02-join-a" muted playsinline preload="none" poster="../clips/en/02-join-a.jpg"></video><video data-clip="../clips/en/02-join-b" muted playsinline preload="none" poster="../clips/en/02-join-b.jpg"></video></figure><b>Join with a password</b><p>One person creates a room.<br>Everyone else just enters the password.</p></li>
+        <li><figure class="phones" aria-label="Sending the password with a join link"><video data-clip="../clips/en/03-invite-link" muted playsinline preload="none" poster="../clips/en/03-invite-link.jpg"></video></figure><b>Invite with a link</b><p>Send the password in a message.<br>One tap opens the join screen.</p></li>
+        <li><figure class="phones two" aria-label="Automatically joining a friend’s room"><video data-clip="../clips/en/04-auto-join-a" muted playsinline preload="none" poster="../clips/en/04-auto-join-a.jpg"></video><video data-clip="../clips/en/04-auto-join-b" muted playsinline preload="none" poster="../clips/en/04-auto-join-b.jpg"></video></figure><b>Automatic the second time</b><p>Join rooms of friends you’ve used Hamon with<br>without a password.</p></li>
+      </ul>
+    </section>
+    <section class="group">
+      <h2>Share links</h2>
+      <ul>
+        <li><figure class="phones two" aria-label="One iPhone scans and the link arrives on the other"><video data-clip="../clips/en/01-deliver-a" muted playsinline preload="none" poster="../clips/en/01-deliver-a.jpg"></video><video data-clip="../clips/en/01-deliver-b" muted playsinline preload="none" poster="../clips/en/01-deliver-b.jpg"></video></figure><b>One scan reaches everyone</b><p>Scan a QR code and the link<br>reaches every iPhone nearby.</p></li>
+        <li><figure class="phones" aria-label="Sending a page from Safari’s share sheet with Hamon"><video data-clip="../clips/en/05-share-sheet" muted playsinline preload="none" poster="../clips/en/05-share-sheet.jpg"></video></figure><b>Share from the share sheet</b><p>Send the page you’re viewing in Safari<br>with “Share with Hamon.”</p></li>
+        <li><figure class="phones" aria-label="Opening a link that arrived in the room"><video data-clip="../clips/en/06-open-link" muted playsinline preload="none" poster="../clips/en/06-open-link.jpg"></video></figure><b>Open it right away</b><p>Everyone opens the link<br>on their own iPhone.</p></li>
+      </ul>
+    </section>
+    <section class="group">
+      <h2>Look back later</h2>
+      <ul>
+        <li><figure class="phones" aria-label="Saving a link in History"><video data-clip="../clips/en/07-history" muted playsinline preload="none" poster="../clips/en/07-history.jpg"></video></figure><b>History for 12 hours</b><p>Links disappear after 12 hours.<br>Save the ones you want to keep.</p></li>
+        <li><figure class="phones" aria-label="Saving a link from the share sheet"><video data-clip="../clips/en/08-save-from-share" muted playsinline preload="none" poster="../clips/en/08-save-from-share.jpg"></video></figure><b>Save without opening</b><p>Tap “Save” in the share sheet<br>to keep a link without opening Hamon.</p></li>
+        <li><figure class="phones" aria-label="Saving a copied link in History"><video data-clip="../clips/en/09-save-copied" muted playsinline preload="none" poster="../clips/en/09-save-copied.jpg"></video></figure><b>Save copied links</b><p>Save a link you copied<br>right from History.</p></li>
+        <li><figure class="phones" aria-label="Opening a room from History and sharing a link"><video data-clip="../clips/en/10-reshare" muted playsinline preload="none" poster="../clips/en/10-reshare.jpg"></video></figure><b>Share again from History</b><p>Long-press a link in History<br>to open a room and share it.</p></li>
+      </ul>
+    </section>
+    <section class="group">
+      <h2>Always at hand</h2>
+      <ul>
+        <li><figure class="phones" aria-label="Opening a link from the widget"><video data-clip="../clips/en/11-widget" muted playsinline preload="none" poster="../clips/en/11-widget.jpg"></video></figure><b>Widget</b><p>Tap the Home Screen widget<br>to open the latest link.</p></li>
+        <li><figure class="phones" aria-label="Scanning a QR code from Control Center"><video data-clip="../clips/en/11b-control-center" muted playsinline preload="none" poster="../clips/en/11b-control-center.jpg"></video></figure><b>Control Center</b><p>Scan a QR code<br>right from Control Center.</p></li>
+        <li class="wide"><figure class="phones duo" aria-label="iPhone Duo unfolded with the room and the page side by side"><video data-clip="../clips/en/12-duo" data-clip-dark="../clips/en/12-duo-dark" muted playsinline preload="none" poster="../clips/en/12-duo.jpg"></video></figure><b>iPhone Duo</b><p>Unfold to see the room<br>and the page side by side.</p></li>
+      </ul>
+    </section>
+    <dl class="promise">
+      <div><dt>No servers. No sign-up.</dt><dd>Nearby iPhones connect directly.<br>Everything is encrypted and never reaches the developer.</dd></div>
+      <div><dt>Every feature is free</dt><dd>If you like it, you can support the developer in the app.</dd></div>
+    </dl>
+    <a class="home" href="./">Back to top</a>
+  </main>
+  <footer>
+    <nav><a href="support.html">Support</a><a href="privacy.html">Privacy Policy</a><a href="mailto:support@toasha.me">Contact</a></nav>
+    <span>© 2026 Toasha</span>
+  </footer>
+<script src="../clips.js" defer></script>
+<script type="module">
+// 水面:トップと同じ。開いた時の一滴はなく、触れた所の滴だけ
+import { startWater } from "../water.js";
+startWater(document.getElementById("water"), {
+  ambient: false, pulse: false, thin: 0.55, calm: 0.6,
+  floor: { light: [0.067, 0.067], dark: [0.18, 0.04] },
+});
+</script>
+<script>
+// アプリから開いた印(?from=app)を、サイトの中の移動でも引き継ぐ
+if (new URLSearchParams(location.search).get("from") === "app") {
+  for (const a of document.querySelectorAll("a[href]")) {
+    const href = a.getAttribute("href");
+    if (/^(\.\.?\/|en\/|[\w-]+\.html)/.test(href)) a.setAttribute("href", href + (href.includes("?") ? "&" : "?") + "from=app");
+  }
+}
+</script>
+</body>
+</html>
