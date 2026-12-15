@@ -112,7 +112,7 @@
   .group { width: min(1080px, 100%); margin-top: 112px; display: grid; justify-items: center; }
   .group h2 { font-size: clamp(20px, 3vw, 24px); font-weight: 700; letter-spacing: var(--track); margin-bottom: 40px; color: var(--wave); }
   /* 並びは、まとまりの数に合わせて割り切れる形にする(3つは横に3、4つは2×2)。端数の1つが取り残されて重心がずれないように */
-  .group ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(var(--cols, 3), auto); justify-content: center; align-items: start; gap: 64px 56px; }
+  .group ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(var(--cols, 3), auto); justify-content: center; justify-items: center; align-items: start; gap: 64px 56px; }
   .group ul:has(> li:nth-child(4)) { --cols: 2; }
   .group ul:not(:has(> li:nth-child(2))) { --cols: 1; }
   .group li { display: grid; justify-items: center; gap: 10px; width: 300px; }
@@ -147,7 +147,8 @@
   .home:hover { background: var(--wave); color: var(--water); }
   @media (max-width: 700px) {
     .group { margin-top: 88px; }
-    .group ul { --cols: 1 !important; gap: 56px; }
+    .group ul { --cols: 1 !important; gap: 56px; width: 100%; }
+    .group li, .group li:has(.two) { width: min(340px, 100%); }
     .phones { --phone: min(200px, 52vw); }
     .phones.two { --phone: min(150px, 42vw); gap: 12px; }
     .group li.wide, .phones.duo video { width: min(380px, 92vw); }
