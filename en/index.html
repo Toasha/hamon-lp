@@ -40,6 +40,8 @@
       --wave: #0a84ff;
     }
   }
+  /* すべての機能のページとの行き来を、ページを切り替えずにふわっとつなぐ */
+  @view-transition { navigation: auto; }
   * { box-sizing: border-box; margin: 0; }
   /* 背景は1色だけにする。グラデーションだと、上下に引っぱったときに端の色がずれて見える */
   html, body { background: var(--water); }
@@ -99,25 +101,38 @@
   .uses svg { width: 44px; height: 44px; color: var(--wave); }
   .uses b { font-size: 15px; font-weight: 700; letter-spacing: var(--track); white-space: nowrap; }
   @media (max-width: 600px) { .uses ul { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 28px; } }
-  /* 使うほど楽になる:一言とアプリの画面を左右に並べ、2段目は入れ替える。一言は左にそろえ、絵に近づける */
-  .easier ul { width: 100%; max-width: 760px; display: grid; gap: 64px; }
-  .easier li { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
-  .easier li b { order: -1; justify-self: end; }
-  .easier li:nth-child(2) b { order: 2; justify-self: start; }
-  .easier b { font-size: 21px; font-weight: 700; line-height: 1.7; letter-spacing: var(--track); text-align: left; }
-  /* スマホの上半分だけを見せる(名簿とウィジェットを大きく)。切れ目は地の色に溶かす */
-  .easier img {
-    width: 300px; height: auto; aspect-ratio: 602 / 660; object-fit: cover; object-position: top; display: block;
-    -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent);
-    mask-image: linear-gradient(to bottom, #000 72%, transparent);
+  /* Hamonでできること:一言と、動いているアプリの画面を左右に並べ、2段目は入れ替える。一言は画面の側にそろえる */
+  .can ul { width: 100%; max-width: 860px; display: grid; gap: 80px; }
+  /* 一言と画面の組を、まとまりごと真ん中に置く。溝を真ん中に固定すると、重い画面の側へ重心がずれるため */
+  .can li { display: grid; grid-template-columns: auto auto; justify-content: center; gap: 56px; align-items: center; }
+  .can li b { order: -1; }
+  .can li:nth-child(even) b { order: 2; }
+  .can b { font-size: 21px; font-weight: 700; line-height: 1.7; letter-spacing: var(--track); text-align: left; }
+  /* 画面の動画に、紹介動画のスマホと同じ調子の枠(黒いベゼル、チタンの細い縁、青みの影)を付ける
+     枠は画面の幅の約 2.9%、角は iPhone の画面と同じ丸み(幅の約 13.7%)に枠の太さを足す。2台の時は並べて同時に流す */
+  .phones { display: flex; gap: 16px; margin: 0; }
+  .phones video {
+    --bezel: calc(var(--phone, 200px) * 0.029);
+    width: var(--phone, 200px); aspect-ratio: 1206 / 2622; height: auto; display: block; object-fit: cover; box-sizing: content-box;
+    border: var(--bezel) solid #08090b;
+    border-radius: calc(var(--phone, 200px) * 0.137 + var(--bezel));
+    background: #08090b;
+    box-shadow: 0 0 0 1.5px #53514e, 0 24px 56px rgba(10, 58, 148, 0.14);
   }
-  .easier li:nth-child(2) img { justify-self: end; }
+  /* すべての機能へ。地の上に細い枠だけの丸いボタンを置く */
+  .more {
+    margin-top: 72px; padding: 14px 32px; border-radius: 999px;
+    border: 1.5px solid var(--wave); color: var(--wave);
+    font-size: 16px; font-weight: 700; letter-spacing: var(--track); text-decoration: none;
+    pointer-events: auto; transition: background 0.2s, color 0.2s;
+  }
+  .more:hover { background: var(--wave); color: var(--water); }
   @media (max-width: 700px) {
-    .easier ul { gap: 48px; }
-    .easier li { grid-template-columns: 1fr; gap: 16px; justify-items: center; }
-    .easier li b, .easier li:nth-child(2) b { order: -1; justify-self: center; text-align: center; font-size: 18px; }
-    .easier li:nth-child(2) img { justify-self: center; }
-    .easier img { width: min(260px, 100%); }
+    .can ul { gap: 56px; }
+    .can li { grid-template-columns: auto; gap: 20px; justify-items: center; }
+    .can li b, .can li:nth-child(even) b { order: -1; text-align: center; font-size: 18px; }
+    .phones { --phone: min(160px, 42vw); gap: 12px; }
+    .more { margin-top: 56px; }
   }
   /* よくある質問:入れる前に気になる事だけ。囲まずに、問いと答えを2列に並べる */
   /* 問いと答えはくっつけ、質問と質問の間は広くとって、4つのまとまりに見せる */
@@ -170,9 +185,9 @@
     dl { grid-template-columns: 1fr; gap: 20px; width: min(22em, 100%); }
   }
   /* 開いたとき・見えてきたときに、文字がふっと浮かび上がる(紹介動画と同じ動き) */
-  .js :is(main > :not(.easier), .easier h2, .easier li) { opacity: 0; translate: 0 18px; transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), translate 0.9s cubic-bezier(0.16, 1, 0.3, 1); transition-delay: var(--delay, 0s); }
-  .js :is(main > :not(.easier), .easier h2, .easier li).shown { opacity: 1; translate: 0 0; }
-  @media (prefers-reduced-motion: reduce) { .js :is(main > :not(.easier), .easier h2, .easier li) { opacity: 1; translate: none; transition: none; } }
+  .js :is(main > :not(.can), .can h2, .can li, .can .more) { opacity: 0; translate: 0 18px; transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), translate 0.9s cubic-bezier(0.16, 1, 0.3, 1); transition-delay: var(--delay, 0s); }
+  .js :is(main > :not(.can), .can h2, .can li, .can .more).shown { opacity: 1; translate: 0 0; }
+  @media (prefers-reduced-motion: reduce) { .js :is(main > :not(.can), .can h2, .can li, .can .more) { opacity: 1; translate: none; transition: none; } }
 </style>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "810035c0e4ad449bb9a9b8d5ada257c4"}'></script><!-- End Cloudflare Web Analytics -->
 </head>
@@ -193,12 +208,14 @@
         <li><svg viewBox="0 0 208 208" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M52 16H16v36M156 16h36v36M16 156v36h36M192 156v36h-36"/><circle cx="94" cy="78" r="24"/><path d="M49 155v-12c0-43 90-43 90 0v12M156 90v38M137 109h38"/></svg><b>Exchanging contacts</b></li>
       </ul>
     </section>
-    <section class="block easier">
-      <h2>Easier every time</h2>
+    <section class="block can">
+      <h2>What Hamon can do</h2>
       <ul>
-        <li><img src="../shots/auto-join-en.png" alt="The app after automatically joining a friend’s room" width="602" height="1139" loading="lazy"><b>Join a friend’s room once.<br>After that, it’s automatic.</b></li>
-        <li><img src="../shots/widget-en.png" alt="Home Screen widget showing recent links" width="602" height="1139" loading="lazy"><b>Just tap the widget<br>to open a link.</b></li>
+        <li><figure class="phones" aria-label="One iPhone scans a QR code and the link arrives in the room on the other"><video data-clip="../clips/en/01-deliver-a" muted playsinline preload="none" poster="../clips/en/01-deliver-a.jpg"></video><video data-clip="../clips/en/01-deliver-b" muted playsinline preload="none" poster="../clips/en/01-deliver-b.jpg"></video></figure><b>One person scans.<br>Everyone gets the link.</b></li>
+        <li><figure class="phones" aria-label="Saving shared and copied links in History"><video data-clip="../clips/en/save-combo" muted playsinline preload="none" poster="../clips/en/save-combo.jpg"></video></figure><b>Save the links<br>you want to keep.</b></li>
+        <li><figure class="phones" aria-label="Automatically joining a friend’s room"><video data-clip="../clips/en/04-auto-join-a" muted playsinline preload="none" poster="../clips/en/04-auto-join-a.jpg"></video><video data-clip="../clips/en/04-auto-join-b" muted playsinline preload="none" poster="../clips/en/04-auto-join-b.jpg"></video></figure><b>Join a friend’s room once.<br>After that, it’s automatic.</b></li>
       </ul>
+      <a class="more" href="features.html">See all features</a>
     </section>
     <section class="block faq">
       <h2>Frequently asked questions</h2>
@@ -237,6 +254,7 @@
     document.body.appendChild(bmc);
   }
   </script>
+<script src="../clips.js" defer></script>
 <script type="module">
 // 水面:アプリと同じ見た目(water.js)。LP では、いつもの輪は出さず、開いた時の一滴と触れた所の滴だけ
 import { startWater } from "../water.js";
@@ -256,7 +274,7 @@ setTimeout(() => drop(innerWidth / 2, innerHeight * 0.38, 1.2), 500);
   if (promo && !reduceMotion.matches) { promo.autoplay = true; promo.play().catch(() => {}); }
   // 文字の浮かび上がり:最初に見えているものは上から順に、あとは見えてきたときに
   // 使うほど楽になるの2つは、それぞれ見えてきたときに1つずつ
-  const items = [...document.querySelectorAll("main > :not(.easier), .easier h2, .easier li")];
+  const items = [...document.querySelectorAll("main > :not(.can), .can h2, .can li, .can .more")];
   const show = el => el.classList.add("shown");
   if (!("IntersectionObserver" in window)) items.forEach(show);
   else {
