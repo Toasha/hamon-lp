@@ -156,9 +156,8 @@
   .trust svg { width: 32px; height: 32px; color: var(--wave); grid-row: span 2; margin-top: 1px; }
   .trust dt { margin-bottom: 4px; }
   @media (max-width: 700px) { .trust dl { grid-template-columns: minmax(0, 22em); justify-content: center; gap: 28px; } }
-  /* 終わり:ダウンロードの入口だけ。アイコン・一言・ボタン・対応機種を、囲まずに水面の上に置く(Paco の終わりの型) */
-  .closing .icon { width: 80px; height: 80px; margin-bottom: 20px; }
-  .closing h2 { margin-bottom: 24px; }
+  /* 終わり:ダウンロードの入口だけ。アイコン・ボタン・対応機種を、囲まずに水面の上に置く(Paco の終わりの型) */
+  .closing .icon { width: 80px; height: 80px; margin-bottom: 28px; }
   .get {
     padding: 14px 32px; border-radius: 999px; background: var(--indigo); color: var(--water);
     font-size: 16px; font-weight: 700; letter-spacing: var(--track); text-decoration: none; pointer-events: auto;
@@ -240,15 +239,14 @@
       </dl>
     </section>
     <section class="block trust">
-      <h2>No Wi-Fi or servers needed</h2>
+      <h2>Share safely anywhere</h2>
       <dl>
         <div><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5a16.5 16.5 0 0 1 23 0M8.8 17a10.4 10.4 0 0 1 14.4 0M13 21.4a4.4 4.4 0 0 1 6 0"/><circle cx="16" cy="25.6" r="1.3" fill="currentColor" stroke="none"/><path d="M6 5l20 22"/></svg><dt>Works without Wi-Fi</dt><dd>Nearby iPhones connect directly.</dd></div>
-        <div><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="20" height="8.5" rx="2.5"/><rect x="6" y="17.5" width="20" height="8.5" rx="2.5"/><path d="M10.5 10.25h.01M10.5 21.75h.01M4 3.5l24 25"/></svg><dt>Never touches a server</dt><dd>All communication is encrypted and never reaches the developer.</dd></div>
+        <div><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="20" height="8.5" rx="2.5"/><rect x="6" y="17.5" width="20" height="8.5" rx="2.5"/><path d="M10.5 10.25h.01M10.5 21.75h.01M4 3.5l24 25"/></svg><dt>Works without servers</dt><dd>All communication is encrypted and never reaches the developer.</dd></div>
       </dl>
     </section>
     <section class="block closing">
       <img class="icon" src="../icon.png" alt="" width="104" height="104">
-      <h2>Only one person needs to scan</h2>
       <!-- 公開したら <a class="get" href="https://apps.apple.com/app/id6842253400">Download on the App Store</a> に替える -->
       <span class="get">Coming soon</span>
       <p class="req">iPhone only · iOS 26.6 or later · Free</p>
