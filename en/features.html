@@ -115,6 +115,9 @@
   .group ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(var(--cols, 3), auto); justify-content: center; justify-items: center; align-items: start; gap: 64px 56px; }
   .group ul:has(> li:nth-child(4)) { --cols: 2; }
   .group ul:not(:has(> li:nth-child(2))) { --cols: 1; }
+  /* 横長の札(iPhone Duo)がある時は、縦長の2つを上に並べ、横長は下に1段で置く */
+  .group ul:has(> li.wide) { --cols: 2; }
+  .group li.wide { grid-column: 1 / -1; }
   .group li { display: grid; justify-items: center; gap: 10px; width: 300px; }
   .group li:has(.two) { width: 340px; }
   .group b { margin-top: 20px; font-size: 18px; font-weight: 700; letter-spacing: var(--track); }
