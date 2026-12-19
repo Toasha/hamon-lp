@@ -162,9 +162,8 @@
   .trust svg { width: 32px; height: 32px; color: var(--wave); grid-row: span 2; margin-top: 1px; }
   .trust dt { margin-bottom: 4px; }
   @media (max-width: 700px) { .trust dl { grid-template-columns: minmax(0, 22em); justify-content: center; gap: 28px; } }
-  /* 終わり:ダウンロードの入口だけ。アイコン・一言・ボタン・対応機種を、囲まずに水面の上に置く(Paco の終わりの型) */
-  .closing .icon { width: 80px; height: 80px; margin-bottom: 20px; }
-  .closing h2 { margin-bottom: 24px; }
+  /* 終わり:ダウンロードの入口だけ。アイコン・ボタン・対応機種を、囲まずに水面の上に置く(Paco の終わりの型) */
+  .closing .icon { width: 80px; height: 80px; margin-bottom: 28px; }
   .get {
     padding: 14px 32px; border-radius: 999px; background: var(--indigo); color: var(--water);
     font-size: 16px; font-weight: 700; letter-spacing: var(--track); text-decoration: none; pointer-events: auto;
@@ -254,7 +253,6 @@
     </section>
     <section class="block closing">
       <img class="icon" src="icon.png" alt="" width="104" height="104">
-      <h2>QRコードを読むのは1人でいい</h2>
       <!-- 公開したら <a class="get" href="https://apps.apple.com/jp/app/id6842253400">App Storeで入手</a> に替える -->
       <span class="get">近日公開</span>
       <p class="req">iPhone専用 iOS 26.6以上 無料</p>
